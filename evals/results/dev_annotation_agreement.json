@@ -1,0 +1,139 @@
+{
+  "measurement_type": "inter_annotator_agreement_pre_adjudication",
+  "note": "Agreement between the original Hermes annotations and the alternative ChatGPT review annotations, before human adjudication.",
+  "tickets": 30,
+  "fields": {
+    "category": {
+      "agreement": "30/30",
+      "cohen_kappa": 1.0,
+      "observed_agreement": 1.0,
+      "expected_agreement": 0.1378,
+      "diagonal_counts": {
+        "Authentication": 4,
+        "Billing": 4,
+        "Feature Request": 3,
+        "Integrations": 4,
+        "Other": 1,
+        "Performance": 4,
+        "Product Functionality": 5,
+        "Usability": 5
+      },
+      "note": "Full agreement; off-diagonal entries are zero."
+    },
+    "subcategory": {
+      "agreement": "30/30",
+      "cohen_kappa": 1.0,
+      "observed_agreement": 1.0,
+      "expected_agreement": 0.0333,
+      "diagonal_counts": {
+        "AUTH-2FA": 1,
+        "AUTH-LOGIN": 1,
+        "AUTH-SESSION": 1,
+        "AUTH-SSO": 1,
+        "BILL-INVOICE": 1,
+        "BILL-PAYMENT": 1,
+        "BILL-PLAN": 1,
+        "BILL-REFUND": 1,
+        "FR-ENHANCE": 1,
+        "FR-INTEGRATION": 1,
+        "FR-NEW": 1,
+        "FUNC-CREATE": 1,
+        "FUNC-DELETE": 1,
+        "FUNC-EDIT": 1,
+        "FUNC-REPORT": 1,
+        "FUNC-SEARCH": 1,
+        "INT-API": 1,
+        "INT-EXPORT": 1,
+        "INT-SYNC": 1,
+        "INT-WEBHOOK": 1,
+        "OTHER-COMPLIMENT": 1,
+        "PERF-LAG": 1,
+        "PERF-OUTAGE": 1,
+        "PERF-SLOW": 1,
+        "PERF-TIMEOUT": 1,
+        "UX-ACCESSIBILITY": 1,
+        "UX-CONFUSING": 1,
+        "UX-LANGUAGE": 1,
+        "UX-NAVIGATION": 1,
+        "UX-ONBOARDING": 1
+      },
+      "note": "Full agreement; off-diagonal entries are zero."
+    },
+    "sentiment": {
+      "agreement": "23/30",
+      "cohen_kappa": 0.603,
+      "observed_agreement": 0.7667,
+      "expected_agreement": 0.4122,
+      "confusion_matrix": {
+        "labels": [
+          "Positive",
+          "Neutral",
+          "Negative"
+        ],
+        "rows_annotator_a": {
+          "Positive": {
+            "Positive": 2,
+            "Neutral": 5,
+            "Negative": 0
+          },
+          "Neutral": {
+            "Positive": 0,
+            "Neutral": 14,
+            "Negative": 0
+          },
+          "Negative": {
+            "Positive": 0,
+            "Neutral": 2,
+            "Negative": 7
+          }
+        }
+      }
+    },
+    "urgency": {
+      "agreement": "23/30",
+      "cohen_kappa": 0.6823,
+      "observed_agreement": 0.7667,
+      "expected_agreement": 0.2656,
+      "confusion_matrix": {
+        "labels": [
+          "Low",
+          "Medium",
+          "High",
+          "Critical"
+        ],
+        "rows_annotator_a": {
+          "Low": {
+            "Low": 8,
+            "Medium": 1,
+            "High": 0,
+            "Critical": 0
+          },
+          "Medium": {
+            "Low": 2,
+            "Medium": 6,
+            "High": 2,
+            "Critical": 0
+          },
+          "High": {
+            "Low": 0,
+            "Medium": 0,
+            "High": 6,
+            "Critical": 1
+          },
+          "Critical": {
+            "Low": 0,
+            "Medium": 0,
+            "High": 1,
+            "Critical": 3
+          }
+        }
+      }
+    }
+  },
+  "overall_field_agreement": "106/120",
+  "exact_ticket_agreement": "17/30",
+  "disputed_fields": 14,
+  "disputed_tickets": 13,
+  "changed_fields_vs_hermes": 13,
+  "changed_tickets_vs_hermes": 12
+}

@@ -105,14 +105,37 @@
     "If the taxonomy does not fit, use Other / OTHER-UNKNOWN and document the case rather than guessing."
   ],
   "urgency_guidance": {
-    "Critical": "Complete blockage, security incident, or data loss affecting many users; no workaround.",
-    "High": "Core functionality broken for one or more users; workaround is painful or unavailable.",
-    "Medium": "Partial degradation or a significant inconvenience with a workable workaround.",
-    "Low": "Question, minor annoyance, or feature request with no immediate operational impact."
+    "Critical": "Complete blockage of a key business process with no practical workaround, major operational disruption, serious security incident or serious data loss. Consider business impact rather than user count alone.",
+    "High": "Substantial interruption of important functionality, with no practical workaround or a difficult workaround, but insufficient evidence to establish Critical impact.",
+    "Medium": "Meaningful operational inconvenience, recurring disruption, partial degradation, or a materially significant unresolved customer issue.",
+    "Low": "Informational questions, minor inconvenience or feature requests without meaningful immediate operational impact.",
+    "rules": [
+      "Assess impact, scope, workaround availability, duration and time sensitivity.",
+      "Do not infer urgency from emotional tone.",
+      "Financial and security impact may justify higher urgency even when few users are affected.",
+      "Do not assume missing facts, such as the number of affected users or the absence of a workaround.",
+      "Flag materially ambiguous cases for human review.",
+      "Distinguish product urgency from support SLA escalation.",
+      "The prolonged unresolved refund in D0006 is explicitly classified as Medium by the Product Owner."
+    ]
   },
   "sentiment_guidance": {
-    "Positive": "Grateful, complimentary or clearly satisfied tone.",
-    "Neutral": "Factual, unemotional or mixed tone.",
-    "Negative": "Frustrated, angry, disappointed or anxious tone."
-  }
+    "Positive": "Explicit satisfaction, praise or positive evaluation of the existing product, service or customer experience.",
+    "Neutral": "Factual descriptions, questions, requests or problem reports without a clearly expressed emotional evaluation.",
+    "Negative": "Explicit frustration, dissatisfaction, disappointment, anger or anxiety.",
+    "rules": [
+      "Greetings, polite language and routine expressions of gratitude do not automatically imply Positive sentiment.",
+      "Reporting a technical problem does not automatically imply Negative sentiment.",
+      "Positive expectations about a requested future feature do not automatically imply satisfaction with the existing product.",
+      "For mixed sentiment, use the dominant expressed emotional evaluation. If no clear dominant evaluation exists, use Neutral.",
+      "Sentiment and urgency are independent."
+    ]
+  },
+  "category_boundaries": [
+    "Authentication covers the customer's own sign-in, SSO, 2FA, session and account recovery (AUTH-*). Public API authentication failures belong to Integrations (INT-API).",
+    "Existing feature defects belong to Product Functionality (FUNC-*); requests for functionality that does not exist or enhancements belong to Feature Request (FR-*).",
+    "Cannot-find or confusing layout belongs to Usability (UX-NAVIGATION, UX-CONFUSING); an action that fails or data that is wrong belongs to Product Functionality.",
+    "Requests that time out, are slow, lag or exhaust resources belong to Performance (PERF-*); a request that completes but returns a wrong result or does nothing is a functional defect.",
+    "Problems caused by an external vendor, connected app, webhook or import/export pipeline belong to Integrations (INT-*); the product's own core features belong to Product Functionality."
+  ]
 }

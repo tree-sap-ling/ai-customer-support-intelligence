@@ -1,0 +1,9 @@
+# Repository-level Git attributes.
+#
+# Evaluation CSVs intentionally use CRLF line endings. Mark them as non-text
+# for Git's conversion machinery and tell the whitespace checker to treat a
+# CR at end of line as legitimate rather than trailing whitespace. Existing
+# bytes are preserved; no normalization is performed.
+
+evals/*.csv -text whitespace=cr-at-eol
+evals/annotations/*.csv -text whitespace=cr-at-eol

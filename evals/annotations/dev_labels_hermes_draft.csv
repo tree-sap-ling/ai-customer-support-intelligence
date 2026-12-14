@@ -1,0 +1,31 @@
+ticket_id,category,subcategory,sentiment,urgency
+D0001,Authentication,AUTH-LOGIN,Neutral,High
+D0002,Authentication,AUTH-SSO,Negative,Critical
+D0003,Authentication,AUTH-SESSION,Negative,Medium
+D0004,Authentication,AUTH-2FA,Positive,High
+D0005,Billing,BILL-INVOICE,Neutral,Medium
+D0006,Billing,BILL-REFUND,Negative,Medium
+D0007,Billing,BILL-PAYMENT,Neutral,Critical
+D0008,Billing,BILL-PLAN,Positive,Low
+D0009,Performance,PERF-SLOW,Neutral,Medium
+D0010,Performance,PERF-OUTAGE,Negative,Critical
+D0011,Performance,PERF-TIMEOUT,Neutral,High
+D0012,Performance,PERF-LAG,Neutral,Medium
+D0013,Integrations,INT-API,Neutral,High
+D0014,Integrations,INT-SYNC,Negative,Medium
+D0015,Integrations,INT-WEBHOOK,Neutral,Critical
+D0016,Integrations,INT-EXPORT,Positive,Low
+D0017,Product Functionality,FUNC-CREATE,Neutral,High
+D0018,Product Functionality,FUNC-EDIT,Negative,Medium
+D0019,Product Functionality,FUNC-DELETE,Positive,Medium
+D0020,Product Functionality,FUNC-SEARCH,Neutral,Medium
+D0021,Product Functionality,FUNC-REPORT,Negative,High
+D0022,Usability,UX-NAVIGATION,Neutral,Low
+D0023,Usability,UX-ONBOARDING,Negative,Medium
+D0024,Usability,UX-ACCESSIBILITY,Neutral,High
+D0025,Usability,UX-CONFUSING,Negative,Low
+D0026,Usability,UX-LANGUAGE,Neutral,Low
+D0027,Feature Request,FR-NEW,Positive,Low
+D0028,Feature Request,FR-ENHANCE,Neutral,Low
+D0029,Feature Request,FR-INTEGRATION,Positive,Low
+D0030,Other,OTHER-COMPLIMENT,Positive,Low

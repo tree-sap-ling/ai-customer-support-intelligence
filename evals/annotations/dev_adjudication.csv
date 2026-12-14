@@ -1,0 +1,15 @@
+ticket_id,field,hermes_original,chatgpt_review,product_owner_final,rationale
+D0003,urgency,Medium,High,High,PROPOSED NOTE (not a Product Owner decision): repeated session interruptions and reported loss of work substantially disrupt the user's activity. Workaround availability is not established.
+D0004,sentiment,Positive,Neutral,Neutral,PROPOSED NOTE (not a Product Owner decision): polite greetings and routine thanks do not themselves express satisfaction; the message is a factual problem report without a clearly expressed emotional evaluation.
+D0006,urgency,Medium,Low,Medium,"Product Owner explicitly retained Medium urgency. No rationale is attributed to the Product Owner; this row records only the explicit decision. (Proposed note, not a decision: the refund is prolonged and unresolved but involves a single customer with no evidence of operational blockage.)"
+D0008,sentiment,Positive,Neutral,Neutral,PROPOSED NOTE (not a Product Owner decision): the message is a factual question/request; positive expectations about a requested future change do not imply satisfaction with the existing product.
+D0014,sentiment,Negative,Neutral,Neutral,PROPOSED NOTE (not a Product Owner decision): the message reports a problem factually; reporting a technical problem does not automatically imply Negative sentiment.
+D0015,urgency,Critical,High,High,PROPOSED NOTE (not a Product Owner decision): renewals are not being recorded and revenue is affected. Complete business-process blockage and workaround availability are not established.
+D0016,sentiment,Positive,Neutral,Neutral,"PROPOSED NOTE (not a Product Owner decision): a polite, low-urgency request with thanks; greetings and routine gratitude do not automatically imply Positive sentiment."
+D0017,urgency,High,Critical,Critical,"PROPOSED NOTE (not a Product Owner decision): the sales team's ability to register new business is blocked, and the customer reports losing deals every hour. No workaround is described; its availability remains unconfirmed."
+D0018,urgency,Medium,High,High,"PROPOSED NOTE (not a Product Owner decision): saved edits revert to previous values, substantially impairing reliable record editing. No workaround is described."
+D0019,sentiment,Positive,Neutral,Neutral,"PROPOSED NOTE (not a Product Owner decision): a polite cleanup request; courtesy does not itself express satisfaction, so the sentiment is factual."
+D0019,urgency,Medium,Low,Low,"PROPOSED NOTE (not a Product Owner decision): housekeeping with no immediate operational impact, hence Low."
+D0021,sentiment,Negative,Neutral,Neutral,PROPOSED NOTE (not a Product Owner decision): the message is a factual report of mismatched figures; no explicit emotional evaluation is expressed.
+D0026,urgency,Low,Medium,Medium,"PROPOSED NOTE (not a Product Owner decision): the date format causes recurring confusion when planning deadlines, creating meaningful operational inconvenience rather than a purely cosmetic issue."
+D0029,sentiment,Positive,Neutral,Neutral,PROPOSED NOTE (not a Product Owner decision): a feature request; positive expectations about a future capability do not imply satisfaction with the existing product.

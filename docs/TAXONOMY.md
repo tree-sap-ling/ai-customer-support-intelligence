@@ -25,24 +25,90 @@ for example `AUTH-LOGIN`, `BILL-PAYMENT`, `PERF-OUTAGE`, `FUNC-REPORT`.
 
 ## Sentiment labels
 
-- **Positive** — grateful, complimentary, clearly satisfied.
-- **Neutral** — factual, unemotional, or mixed.
-- **Negative** — frustrated, angry, disappointed, anxious.
+Sentiment captures the customer's **expressed emotional evaluation** of the
+product, service or experience.
 
-Sentiment describes **emotional tone only**.
+- **Positive** — explicit satisfaction, praise or positive evaluation of the
+  existing product, service or customer experience.
+- **Neutral** — factual descriptions, questions, requests or problem reports
+  without a clearly expressed emotional evaluation.
+- **Negative** — explicit frustration, dissatisfaction, disappointment, anger
+  or anxiety.
+
+Additional rules:
+
+- Greetings, polite language and routine expressions of gratitude do not
+  automatically imply Positive sentiment.
+- Reporting a technical problem does not automatically imply Negative
+  sentiment.
+- Positive expectations about a requested future feature do not automatically
+  imply satisfaction with the existing product.
+- For mixed sentiment, use the dominant expressed emotional evaluation. If no
+  clear dominant evaluation exists, use Neutral.
+- Sentiment and urgency are independent.
 
 ## Urgency labels
 
-- **Critical** — complete blockage, security incident, or data loss affecting
-  many users; no workaround.
-- **High** — core functionality broken for one or more users; workaround painful
-  or unavailable.
-- **Medium** — partial degradation or significant inconvenience with a workable
-  workaround.
-- **Low** — question, minor annoyance, or feature request with no immediate
-  operational impact.
+Urgency captures **actual customer and business impact**.
+
+- **Critical** — complete blockage of a key business process with no practical
+  workaround, major operational disruption, serious security incident or
+  serious data loss. Consider business impact rather than user count alone.
+- **High** — substantial interruption of important functionality, with no
+  practical workaround or a difficult workaround, but insufficient evidence to
+  establish Critical impact.
+- **Medium** — meaningful operational inconvenience, recurring disruption,
+  partial degradation, or a materially significant unresolved customer issue.
+- **Low** — informational questions, minor inconvenience or feature requests
+  without meaningful immediate operational impact.
+
+Additional rules:
+
+- Assess impact, scope, workaround availability, duration and time
+  sensitivity.
+- Do not infer urgency from emotional tone.
+- Financial and security impact may justify higher urgency even when few users
+  are affected.
+- Do not assume missing facts, such as the number of affected users or the
+  absence of a workaround.
+- Flag materially ambiguous cases for human review.
+- Distinguish product urgency from support SLA escalation.
+- The prolonged unresolved refund in D0006 is explicitly classified as Medium
+  by the Product Owner.
 
 Urgency describes **actual customer and business impact**.
+
+## Category boundaries
+
+All eight categories and their stable subcategory codes are preserved. Use the
+existing codes; do not introduce new categories or silently rename codes.
+
+- **Authentication vs API authentication failures.** Sign-in, SSO, 2FA,
+  session and account-recovery problems (Authentication, e.g. `AUTH-LOGIN`,
+  `AUTH-SSO`) describe the customer's own access to the product. Failures of
+  the *public API* used by the customer's integration (e.g. `INT-API`) belong
+  to Integrations, even though both involve credentials.
+- **Existing feature defects vs feature requests.** A feature that exists but
+  does not work as expected is a defect (Product Functionality, e.g.
+  `FUNC-CREATE`, `FUNC-REPORT`). A request for functionality that does not
+  exist, or an enhancement to it, is a Feature Request (e.g. `FR-NEW`,
+  `FR-ENHANCE`). Feature Request takes precedence only when the customer is
+  clearly asking for new functionality and not reporting a defect.
+- **Navigation problems vs broken functionality.** Cannot-find, confusing
+  layout or findability problems are Usability (`UX-NAVIGATION`,
+  `UX-CONFUSING`). An action that fails or data that is wrong when used is
+  broken functionality (Product Functionality, e.g. `FUNC-SEARCH`,
+  `FUNC-EDIT`).
+- **Performance timeouts vs functional defects.** Requests that time out, are
+  slow, lag or exhaust resources are Performance (`PERF-TIMEOUT`, `PERF-SLOW`,
+  `PERF-LAG`, `PERF-RESOURCE`). A request that completes but returns a wrong
+  result or silently does nothing is a functional defect (Product
+  Functionality).
+- **Third-party integrations vs core product functionality.** Problems caused
+  by an external vendor, connected app, webhook or import/export pipeline are
+  Integrations (e.g. `INT-SYNC`, `INT-WEBHOOK`, `INT-EXPORT`). Problems in the
+  product's own core features, even if they affect connected workflows, are
+  Product Functionality.
 
 ## Classification rules
 
@@ -64,6 +130,13 @@ Urgency describes **actual customer and business impact**.
   → Performance / PERF-SLOW, Neutral, Medium.
 - "Could you add a dark mode?" → Feature Request / FR-ENHANCE, Neutral, Low.
 - "Thanks, the new export is great!" → Other / OTHER-COMPLIMENT, Positive, Low.
+- "Hello, thank you for your help. The authenticator codes are rejected and
+  three colleagues are blocked." → Authentication / AUTH-2FA, Neutral, High
+  (polite framing does not make it Positive; blocking several users raises
+  urgency).
+- "It just says 'operation failed' with no reason, which is annoying."
+  → Usability / UX-CONFUSING, Negative, Low (explicit frustration, but minor
+  impact).
 
 ## Ambiguous / multi-issue guidance
 
