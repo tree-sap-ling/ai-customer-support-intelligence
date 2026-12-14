@@ -1,7 +1,11 @@
-# Taxonomy (draft)
+# Taxonomy
 
-Status: **draft — pending Product Owner review.** All labels in the evaluation
-datasets are draft annotations, not ground truth.
+Version: **1.0.0**
+
+Status: **approved by the Product Owner for the MVP.** Taxonomy approval is
+separate from dataset annotation status: individual dataset labels may still
+be draft annotations pending review. The taxonomy itself is versioned and
+approved.
 
 This document defines the classification scheme used by the AI Customer
 Support Intelligence application. The machine-readable version lives in
@@ -73,8 +77,9 @@ Additional rules:
   absence of a workaround.
 - Flag materially ambiguous cases for human review.
 - Distinguish product urgency from support SLA escalation.
-- The prolonged unresolved refund in D0006 is explicitly classified as Medium
-  by the Product Owner.
+- Unknown workaround availability does not automatically prevent a Critical
+  classification when the reported business impact is sufficiently severe.
+  Flag material uncertainty for human review without inventing missing facts.
 
 Urgency describes **actual customer and business impact**.
 
@@ -83,11 +88,24 @@ Urgency describes **actual customer and business impact**.
 All eight categories and their stable subcategory codes are preserved. Use the
 existing codes; do not introduce new categories or silently rename codes.
 
-- **Authentication vs API authentication failures.** Sign-in, SSO, 2FA,
-  session and account-recovery problems (Authentication, e.g. `AUTH-LOGIN`,
-  `AUTH-SSO`) describe the customer's own access to the product. Failures of
-  the *public API* used by the customer's integration (e.g. `INT-API`) belong
-  to Integrations, even though both involve credentials.
+- **Authentication vs API authentication failures.** Sign-in, SSO, 2FA and
+  session problems (Authentication, e.g. `AUTH-LOGIN`, `AUTH-SSO`,
+  `AUTH-SESSION`) describe the customer's own access to the product. Failures
+  of the *public API* used by the customer's integration (e.g. `INT-API`)
+  belong to Integrations, even though both involve credentials.
+- **Login failures vs account recovery.** A login failure (`AUTH-LOGIN`) means
+  the customer cannot sign in. Account recovery (`AUTH-RECOVERY`) means the
+  customer cannot regain access after losing it (forgotten password, locked
+  account, missing unlock email). Recovery problems are not login failures.
+- **Delayed updates vs stopped external synchronisation.** Data that is merely
+  delayed or behind is Performance (`PERF-LAG`). A connected external
+  application that has stopped synchronising is Integrations (`INT-SYNC`).
+- **Incorrect report values vs stale data.** Report values or totals that
+  contradict the source are functional defects (`FUNC-REPORT`). Merely delayed
+  data is `PERF-LAG`.
+- **Existing import/export failures vs new export requests.** An existing
+  import or export feature that fails is Integrations (`INT-EXPORT`). A request
+  for new export options or layouts is Feature Request (`FR-EXPORT`).
 - **Existing feature defects vs feature requests.** A feature that exists but
   does not work as expected is a defect (Product Functionality, e.g.
   `FUNC-CREATE`, `FUNC-REPORT`). A request for functionality that does not
@@ -109,17 +127,23 @@ existing codes; do not introduce new categories or silently rename codes.
   Integrations (e.g. `INT-SYNC`, `INT-WEBHOOK`, `INT-EXPORT`). Problems in the
   product's own core features, even if they affect connected workflows, are
   Product Functionality.
+- **Security incidents vs personal data requests.** A security incident or
+  data-privacy concern is Other (`OTHER-SECURITY`). A personal data access,
+  portability or deletion request is Other (`OTHER-DATA`); a request is not an
+  incident.
 
 ## Classification rules
 
 1. Category is the primary problem area; subcategory is the most specific code.
 2. Sentiment and urgency are **independent axes**. Never infer urgency from
    sentiment. A calm message can be Critical; a furious one can be Low.
-3. Multi-issue tickets: classify the **dominant issue by impact** as primary;
+3. A polite report of a blocking issue may be **Neutral** in sentiment and
+   **Critical** in urgency. Politeness alone does not imply Positive sentiment.
+4. Multi-issue tickets: classify the **dominant issue by impact** as primary;
    secondary issues are recorded separately by the analyst/LLM, not by guessing.
-4. Ambiguous cases: use `Other / OTHER-UNKNOWN` and document; do not assign an
+5. Ambiguous cases: use `Other / OTHER-UNKNOWN` and document; do not assign an
    arbitrary specific label when the taxonomy is insufficient.
-5. Feature Request takes precedence only when the customer is clearly asking
+6. Feature Request takes precedence only when the customer is clearly asking
    for new functionality and not reporting a defect.
 
 ## Examples

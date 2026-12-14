@@ -1,6 +1,6 @@
 # Project Status
 
-Last updated: Sprint 3.2.2 — Pre-commit quality fixes.
+Last updated: Sprint 3.3.2 — Final adjudication, holdout freeze and taxonomy versioning.
 
 ## Sprint 1 — Project Foundation
 
@@ -179,12 +179,188 @@ Verification:
 - 14 disputed fields retained; all 30 reference classifications unchanged;
   all Product Owner decisions unchanged; offline tests 13/13.
 
-## Sprint 3.3 — Data and models (remaining)
+## Sprint 3.3 — Holdout Evaluation Dataset
+
+Status: dataset created; draft annotations pending Product Owner review.
+
+Done:
+- Created `evals/holdout_tickets.csv` (60 tickets, IDs H0001–H0060) and
+  `evals/holdout_labels.csv` (60 draft reference records), authored
+  independently and written directly (no persistent generator containing
+  holdout examples).
+- Columns: tickets `ticket_id, created_at, subject, message, channel`;
+  labels `ticket_id, category, subcategory, sentiment, urgency`.
+- CRLF line endings, consistent with the other evaluation CSVs and covered by
+  `.gitattributes` (`-text`, `whitespace=cr-at-eol`).
+
+Dataset characteristics:
+- Coverage: all 8 categories; all 41 taxonomy subcategory codes; all 3
+  sentiment labels; all 4 urgency labels; all 4 channels.
+- Channels: email 23, chat 15, web_form 15, phone 7.
+- Categories: Authentication 9, Billing 8, Performance 9, Integrations 7,
+  Product Functionality 10, Usability 6, Feature Request 5, Other 6.
+- Sentiment: Neutral 48, Negative 10, Positive 2.
+- Urgency: Low 20, Medium 22, High 14, Critical 4.
+- Message length: min 89, max 186, average 146 characters.
+- Challenging/ambiguous cases: at least 12 (short/incomplete messages, polite
+  severe incidents, angry minor complaints, mixed sentiment, multi-issue
+  tickets, ambiguous problem area, explicit workaround, unknown workaround,
+  multi-issue with separate problems).
+
+Validation (all passed):
+- 60 tickets and 60 labels; unique IDs H0001–H0060; one-to-one matching.
+- No ID overlap with demo or development datasets.
+- No exact or normalized duplicate messages within holdout or across holdout,
+  development and demo.
+- All category/subcategory pairs valid; all sentiment/urgency valid; all
+  channels valid; all fields nonempty; all timestamps valid calendar dates.
+- No classification columns in the ticket file.
+- Existing datasets, labels, annotation history, taxonomy and generator remain
+  byte-for-byte unchanged.
+- Offline tests: 13/13, exit status 0.
+
+Pending:
+- Product Owner review of the draft holdout annotations.
+- Dataset freeze before final evaluation.
+- No AI classification evaluation has been performed.
+
+Evaluation leakage restrictions:
+- Holdout labels must not be used for prompt development, few-shot examples,
+  model selection, classifier implementation, threshold tuning or
+  error-driven optimization before final evaluation.
+- The same engineering agent authored the development and holdout datasets and
+  may later participate in implementation; the evaluation is procedurally
+  separated, not guaranteed to be fully blind or independent.
+
+## Sprint 3.3.1 — Holdout Dataset Quality Improvement
+
+Status: revised draft; annotations pending Product Owner review.
+
+Reason for revision:
+- The original Sprint 3.3 holdout draft passed structural validation but failed
+  the semantic independence review: 24 scenarios were excessively similar to
+  development examples. The dataset was not approved or frozen.
+
+Done:
+- Rewrote all 24 flagged scenarios, changing circumstances, problem
+  manifestations, customer context, operational consequences and evidence
+  rather than swapping names or synonyms.
+- Reviewed the remaining records and adjusted only where needed to satisfy
+  composition and coverage requirements.
+- Mixed scenario order across categories; IDs H0001–H0060 reassigned after
+  mixing. Input and annotation files remain separate.
+- Applied limited taxonomy refinements (see below).
+
+Composition targets met:
+- 60 tickets / 60 labels; unique IDs H0001–H0060; one-to-one.
+- All 8 categories and all 41 subcategory codes covered.
+- Sentiment: Positive 8, Negative 15, Neutral 37 (targets 8–10 / 15–20 /
+  remainder).
+- Urgency: Critical 6, High 12, Medium 25, Low 17 (target Critical 6–8).
+- Channels: email 19, chat 18, web_form 16, phone 7.
+- Message length: min 20, max 751, average 208; 6 messages < 50 characters and
+  5 messages > 300 characters; varied lengths throughout.
+- At least 12 challenging/ambiguous cases (incomplete messages, polite severe
+  incidents, angry minor complaints, mixed sentiment, multi-issue tickets,
+  ambiguous area, explicit workaround, unknown workaround, varied impact).
+
+Taxonomy refinements (approved as limited clarifications, pending final
+versioning after holdout review):
+- Replaced the outdated sentiment rule with the explicitly expressed
+  emotional evaluation definition.
+- Replaced the misleading polite-blocking-issue rule with the Neutral
+  sentiment / Critical urgency clarification.
+- Clarified that unknown workaround availability does not automatically
+  prevent Critical when impact is severe; flag uncertainty without inventing
+  facts.
+- Added boundaries: login failures vs account recovery; delayed updates vs
+  stopped external synchronisation; incorrect report values vs stale data;
+  existing import/export failures vs new export requests; security incidents
+  vs personal data access/deletion requests.
+- Removed the ticket-specific D0006 instruction from the runtime taxonomy
+  rules. The approved D0006 Medium label and adjudication history remain in
+  the evaluation artifacts; no approved development label was changed.
+
+Validation (all passed):
+- 60 tickets and 60 labels; unique IDs; exact one-to-one correspondence.
+- All category/subcategory pairs, sentiment, urgency and channels valid.
+- Exact CSV columns; nonempty fields; valid calendar timestamps.
+- No classification columns in the ticket file.
+- No exact or normalized duplicate messages within holdout or across holdout,
+  development and demo.
+- Mixed category ordering (maximum consecutive same-category run: 2).
+- Existing demo, development, annotation-history and generator files remain
+  byte-for-byte unchanged.
+- Offline tests: 13/13, exit status 0.
+
+Semantic independence note:
+- Similarity was assessed qualitatively (normalized text ratio against
+  development examples). No formal semantic-similarity method is implemented,
+  and normalized duplicate checks do not prove semantic independence.
+
+## Sprint 3.3.2 — Final Adjudication, Holdout Freeze and Taxonomy Versioning
+
+Status: complete; holdout v1.0.0 frozen.
+
+Done:
+- Verified the Sprint 3.3.1 artifacts before any change; hashes matched the
+  reported values. Preserved the original Hermes holdout annotations at
+  `evals/annotations/holdout_labels_hermes_draft.csv` (byte-for-byte).
+- Reconstructed the frozen ChatGPT alternative at
+  `evals/annotations/holdout_labels_chatgpt_review.csv` (40 distinct
+  subcategory codes; FUNC-CREATE absent).
+- Computed pre-adjudication agreement in
+  `evals/results/holdout_annotation_agreement.json`.
+- Applied the Product Owner's final decisions to `evals/holdout_labels.csv`:
+  34 disputed fields, 31 changed, 3 retained Hermes values, 25 tickets
+  modified, 60 reference records.
+- Recorded the human adjudication log at
+  `evals/annotations/holdout_adjudication.csv` (34 rows, architect-proposed
+  rationales).
+- Defined the frozen subsets (full_holdout 60; reduced_overlap 50) in
+  `evals/holdout_manifest.json`.
+- Finalised taxonomy version 1.0.0, Product Owner-approved for the MVP, and
+  removed ticket-specific references from the runtime rules.
+- Froze the dataset in `evals/holdout_manifest.json` with actual hashes and
+  freeze date.
+
+Actual agreement (pre-adjudication):
+- Category 55/60 (kappa 0.903723); subcategory 52/60 (0.862739).
+- Sentiment 51/60 (0.695603); urgency 48/60 (0.707674).
+- Overall 206/240; exact ticket 35/60; disputed fields 34; disputed tickets 25.
+
+Final holdout distributions:
+- Sentiment: Positive 6, Neutral 44, Negative 10.
+- Urgency: Low 18, Medium 27, High 11, Critical 4.
+- Coverage: 8 categories, 41 subcategories.
+
+Subset statistics:
+- full_holdout: 60 tickets, 8 categories, 41 subcategories.
+- reduced_overlap: 50 tickets, 8 categories, 34 subcategories; sentiment
+  Positive 3 / Neutral 39 / Negative 8; urgency Low 15 / Medium 22 /
+  High 10 / Critical 3; excludes H0011, H0014, H0020, H0022, H0024, H0034,
+  H0036, H0041, H0051, H0054.
+
+Verification:
+- Holdout input tickets unchanged byte-for-byte (68465aa2…).
+- Demo, development and annotation-history artifacts unchanged.
+- Manifest hashes match the actual files.
+- Offline tests: 13/13, exit status 0.
+
+Final frozen hashes (v1.0.0):
+- holdout_tickets.csv: 68465aa2398dbf4b541c3b4179eee00f2dc35e5ff3333f38fbebdc8e6679d230
+- holdout_labels.csv: a550495835fa2c245ecf72d78faec131f2ff27d69ba8c614804f1f5ad9e4d4bc
+- configs/taxonomy.json (v1.0.0): 46b0a4c2d66eb12afd1fc5c396321bb9c7dee81e7c8c81743b558b54b0c94e25
+- annotations/holdout_labels_hermes_draft.csv: afe37e9e1f2c9b18e071047abea200a799821877be6ad223bc8eb1eda70a8979
+- annotations/holdout_labels_chatgpt_review.csv: e6880f0caa2918de2d36a6686bebfc05481b1ffd680f592e3e4e013475bddfde
+- annotations/holdout_adjudication.csv: 6b053c85b8eba5dac8768b63ad2e6ddc785a43a681c8619ac52672fa6fc5bea0
+
+## Sprint 3.3.2 — Data and models (remaining)
 
 Still to do:
 - Pydantic models for Ticket/Analysis/Insight/BacklogItem.
 - SQLite storage layer.
-- (Not started: holdout dataset, AI classifier, dashboard.)
+- (Not started: AI classifier, dashboard.)
 
 ## Roadmap
 
@@ -194,7 +370,8 @@ Still to do:
 ### Sprint 3.2 — Development dataset — complete
 ### Sprint 3.2.1 — Adjudication and taxonomy refinement — complete
 ### Sprint 3.2.2 — Pre-commit quality fixes — complete
-### Sprint 3.3 — Data and models — not started
+### Sprint 3.3 — Holdout dataset — frozen v1.0.0 (final adjudication applied)
+### Sprint 3.3.2 — Data and models — not started
 ### Sprint 4 — AI integration
 - AI client, prompt templates, per-ticket analysis.
 

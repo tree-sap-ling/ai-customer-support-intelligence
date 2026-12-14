@@ -1,7 +1,7 @@
 {
-  "version": "0.1.0-draft",
-  "status": "draft-pending-product-owner-review",
-  "description": "Classification taxonomy for AI Customer Support Intelligence. All labels are draft annotations pending Product Owner review.",
+  "version": "1.0.0",
+  "status": "approved-product-owner-mvp",
+  "description": "Classification taxonomy for AI Customer Support Intelligence. Version 1.0.0 is approved by the Product Owner for the MVP. Taxonomy approval is separate from dataset annotation status: individual dataset labels may still be draft pending review.",
   "sentiment_labels": ["Positive", "Neutral", "Negative"],
   "urgency_labels": ["Low", "Medium", "High", "Critical"],
   "categories": [
@@ -97,9 +97,9 @@
   ],
   "classification_rules": [
     "Category is the primary problem area. Subcategory is the most specific matching code.",
-    "Sentiment describes the customer's emotional tone only.",
+    "Sentiment describes the customer's explicitly expressed emotional evaluation of the existing product, service, or customer experience.",
     "Urgency describes actual customer and business impact, independent of sentiment.",
-    "A polite but blocking issue can be Negative in impact yet Neutral/Positive in tone.",
+    "A polite report of a blocking issue may be Neutral in sentiment and Critical in urgency. Politeness alone does not imply Positive sentiment.",
     "For multi-issue tickets, classify the dominant issue by impact and list secondary issues separately.",
     "Do not infer urgency from sentiment.",
     "If the taxonomy does not fit, use Other / OTHER-UNKNOWN and document the case rather than guessing."
@@ -116,7 +116,7 @@
       "Do not assume missing facts, such as the number of affected users or the absence of a workaround.",
       "Flag materially ambiguous cases for human review.",
       "Distinguish product urgency from support SLA escalation.",
-      "The prolonged unresolved refund in D0006 is explicitly classified as Medium by the Product Owner."
+      "Unknown workaround availability does not automatically prevent a Critical classification when the reported business impact is sufficiently severe. Flag material uncertainty for human review without inventing missing facts."
     ]
   },
   "sentiment_guidance": {
@@ -132,7 +132,12 @@
     ]
   },
   "category_boundaries": [
-    "Authentication covers the customer's own sign-in, SSO, 2FA, session and account recovery (AUTH-*). Public API authentication failures belong to Integrations (INT-API).",
+    "Authentication covers the customer's own sign-in, SSO, 2FA and session problems (AUTH-LOGIN, AUTH-SSO, AUTH-2FA, AUTH-SESSION). Public API authentication failures belong to Integrations (INT-API).",
+    "Login failures (AUTH-LOGIN) mean the customer cannot sign in. Account recovery (AUTH-RECOVERY) means the customer cannot regain access after losing it (forgotten password, locked account, missing unlock email); recovery problems are not login failures.",
+    "Delayed updates and stale data within the product are Performance (PERF-LAG). A connected external application that has stopped synchronising is Integrations (INT-SYNC).",
+    "Incorrect report values or totals that contradict the source are Product Functionality defects (FUNC-REPORT). Data that is merely delayed or behind is Performance (PERF-LAG).",
+    "An existing import or export feature that fails is Integrations (INT-EXPORT). A request for new export options or layouts is Feature Request (FR-EXPORT).",
+    "A security incident or data-privacy concern is Other (OTHER-SECURITY). A personal data access, portability or deletion request is Other (OTHER-DATA); a request is not an incident.",
     "Existing feature defects belong to Product Functionality (FUNC-*); requests for functionality that does not exist or enhancements belong to Feature Request (FR-*).",
     "Cannot-find or confusing layout belongs to Usability (UX-NAVIGATION, UX-CONFUSING); an action that fails or data that is wrong belongs to Product Functionality.",
     "Requests that time out, are slow, lag or exhaust resources belong to Performance (PERF-*); a request that completes but returns a wrong result or does nothing is a functional defect.",

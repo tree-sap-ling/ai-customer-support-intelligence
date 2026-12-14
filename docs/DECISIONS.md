@@ -127,3 +127,61 @@ Each significant decision gets an entry below.
   `scripts/build_dev_dataset.py` writes the approved labels.
 - Consequences: regeneration is deterministic and preserves adjudication; a
   future holdout can remain untouched; evaluation can be reported honestly.
+
+## ADR-012: Holdout dataset revised after semantic independence review
+
+- Status: accepted (Sprint 3.3.1)
+- Context: the first holdout draft passed structural checks but 24 scenarios
+  were excessively similar to development examples, so it could not be
+  considered independent or frozen.
+- Decision: rewrite the flagged scenarios (changing circumstances, problem
+  manifestations, customer context, consequences and evidence), mix scenario
+  order, reassign holdout IDs, and reannotate against the clarified taxonomy.
+  Keep the holdout draft separate from inputs and do not use it in development.
+- Consequences: a more independent draft; still not fully blind or
+  independently validated; similarity assessment is qualitative and pending
+  Product Owner review.
+
+## ADR-013: Limited taxonomy clarifications
+
+- Status: accepted as limited clarifications (Sprint 3.3.1); final approval
+  and versioning pending holdout review
+- Context: the runtime taxonomy still contained an outdated sentiment rule, a
+  misleading polite-blocking rule and a ticket-specific D0006 instruction.
+- Decision: define sentiment as explicitly expressed emotional evaluation;
+  state that a polite blocking report may be Neutral sentiment and Critical
+  urgency; state that unknown workaround availability does not automatically
+  prevent Critical when impact is severe; add category boundaries (login vs
+  recovery; lag vs stopped sync; wrong report values vs stale data; import
+  export failure vs new export request; security incident vs data request);
+  remove the D0006 rule from runtime guidance while preserving the approved
+  label and adjudication history.
+- Consequences: clearer, more reproducible annotation; no approved development
+  label changed; final taxonomy approval still pending.
+
+## ADR-014: Holdout freeze at v1.0.0 with two evaluation subsets
+
+- Status: accepted (Sprint 3.3.2)
+- Context: the Product Owner approved the final holdout adjudication, both
+  evaluation views and completion of dataset preparation.
+- Decision: freeze the holdout at v1.0.0 with the final adjudicated labels,
+  version the taxonomy to 1.0.0 (Product Owner-approved for the MVP), and
+  define `full_holdout` (60, primary) and `reduced_overlap` (50, secondary,
+  pre-registered exclusions). Record integrity hashes in
+  `evals/holdout_manifest.json`.
+- Consequences: a versioned integrity contract; future changes require an
+  explicitly approved new dataset version; full holdout remains the headline
+  benchmark and the reduced subset is a sensitivity analysis only.
+
+## ADR-015: Taxonomy version 1.0.0 approval separate from dataset status
+
+- Status: accepted (Sprint 3.3.2)
+- Context: the taxonomy had accumulated clarifications but was still marked
+  draft, while dataset labels had a separate review status.
+- Decision: mark taxonomy version 1.0.0 as Product Owner-approved for the MVP,
+  distinguish taxonomy approval from dataset annotation status, and remove
+  ticket-specific references (D0006) from runtime taxonomy rules while keeping
+  the approved development labels and adjudication history in evaluation
+  artifacts.
+- Consequences: an approved, versioned classification scheme; dataset labels
+  can be referenced independently without implying the taxonomy is draft.

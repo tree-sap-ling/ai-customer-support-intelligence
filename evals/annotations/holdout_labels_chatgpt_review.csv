@@ -1,0 +1,61 @@
+ticket_id,category,subcategory,sentiment,urgency
+H0001,Product Functionality,FUNC-REPORT,Neutral,High
+H0002,Integrations,INT-API,Neutral,Medium
+H0003,Billing,BILL-INVOICE,Neutral,Low
+H0004,Authentication,AUTH-2FA,Neutral,Medium
+H0005,Other,OTHER-SECURITY,Negative,High
+H0006,Billing,BILL-INVOICE,Neutral,Medium
+H0007,Performance,PERF-OUTAGE,Neutral,High
+H0008,Billing,BILL-REFUND,Neutral,Low
+H0009,Other,OTHER-COMPLIMENT,Positive,Low
+H0010,Product Functionality,FUNC-EDIT,Neutral,High
+H0011,Authentication,AUTH-SSO,Neutral,Critical
+H0012,Performance,PERF-TIMEOUT,Neutral,Medium
+H0013,Usability,UX-NAVIGATION,Negative,Medium
+H0014,Feature Request,FR-NEW,Positive,Low
+H0015,Authentication,AUTH-RECOVERY,Neutral,Medium
+H0016,Product Functionality,FUNC-WORKFLOW,Neutral,Medium
+H0017,Billing,BILL-PRICING,Neutral,Low
+H0018,Performance,PERF-OUTAGE,Neutral,Critical
+H0019,Product Functionality,FUNC-NOTIFY,Negative,Medium
+H0020,Billing,BILL-REFUND,Negative,Medium
+H0021,Usability,UX-NAVIGATION,Neutral,Medium
+H0022,Authentication,AUTH-2FA,Neutral,High
+H0023,Integrations,INT-WEBHOOK,Neutral,High
+H0024,Usability,UX-LANGUAGE,Positive,Medium
+H0025,Performance,PERF-RESOURCE,Neutral,Medium
+H0026,Product Functionality,FUNC-REPORT,Negative,Medium
+H0027,Integrations,INT-EXPORT,Neutral,Medium
+H0028,Performance,PERF-LAG,Neutral,Medium
+H0029,Usability,UX-ACCESSIBILITY,Neutral,High
+H0030,Billing,BILL-PLAN,Neutral,Medium
+H0031,Product Functionality,FUNC-REPORT,Negative,Critical
+H0032,Authentication,AUTH-RECOVERY,Neutral,High
+H0033,Other,OTHER-UNKNOWN,Neutral,Low
+H0034,Authentication,AUTH-SESSION,Neutral,Medium
+H0035,Product Functionality,FUNC-SEARCH,Neutral,Medium
+H0036,Feature Request,FR-INTEGRATION,Neutral,Low
+H0037,Other,OTHER-SECURITY,Negative,High
+H0038,Product Functionality,FUNC-DELETE,Neutral,Low
+H0039,Integrations,INT-THIRD-PARTY,Neutral,High
+H0040,Performance,PERF-OUTAGE,Neutral,Critical
+H0041,Other,OTHER-COMPLIMENT,Positive,Low
+H0042,Billing,BILL-PAYMENT,Negative,Medium
+H0043,Performance,PERF-SLOW,Neutral,Medium
+H0044,Other,OTHER-DATA,Neutral,Low
+H0045,Authentication,AUTH-LOGIN,Neutral,High
+H0046,Product Functionality,FUNC-WORKFLOW,Neutral,Medium
+H0047,Feature Request,FR-ENHANCE,Neutral,Low
+H0048,Other,OTHER-GENERAL,Positive,Low
+H0049,Usability,UX-CONFUSING,Negative,Low
+H0050,Feature Request,FR-EXPORT,Neutral,Low
+H0051,Integrations,INT-SYNC,Neutral,Medium
+H0052,Billing,BILL-REFUND,Neutral,Low
+H0053,Integrations,INT-THIRD-PARTY,Neutral,Medium
+H0054,Usability,UX-ONBOARDING,Negative,Medium
+H0055,Other,OTHER-COMPLIMENT,Positive,Low
+H0056,Other,OTHER-SECURITY,Neutral,Low
+H0057,Product Functionality,FUNC-NOTIFY,Neutral,Medium
+H0058,Billing,BILL-PLAN,Neutral,Low
+H0059,Integrations,INT-EXPORT,Neutral,Medium
+H0060,Product Functionality,FUNC-REPORT,Neutral,Medium
