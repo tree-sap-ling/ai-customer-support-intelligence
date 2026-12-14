@@ -1,0 +1,118 @@
+{
+  "version": "0.1.0-draft",
+  "status": "draft-pending-product-owner-review",
+  "description": "Classification taxonomy for AI Customer Support Intelligence. All labels are draft annotations pending Product Owner review.",
+  "sentiment_labels": ["Positive", "Neutral", "Negative"],
+  "urgency_labels": ["Low", "Medium", "High", "Critical"],
+  "categories": [
+    {
+      "name": "Authentication",
+      "description": "Sign-in, identity, sessions, access recovery.",
+      "subcategories": [
+        {"code": "AUTH-LOGIN", "name": "Login failures", "description": "Cannot sign in with valid credentials."},
+        {"code": "AUTH-SSO", "name": "SSO / SAML issues", "description": "Single sign-on or identity provider problems."},
+        {"code": "AUTH-2FA", "name": "Two-factor authentication", "description": "2FA codes, devices or setup failures."},
+        {"code": "AUTH-SESSION", "name": "Session and token issues", "description": "Unexpected logouts, expired sessions, token errors."},
+        {"code": "AUTH-RECOVERY", "name": "Account recovery", "description": "Password reset, locked accounts, missing access."}
+      ]
+    },
+    {
+      "name": "Billing",
+      "description": "Invoices, payments, plans, refunds and pricing questions.",
+      "subcategories": [
+        {"code": "BILL-INVOICE", "name": "Invoice and receipt issues", "description": "Missing, incorrect or duplicate invoices."},
+        {"code": "BILL-PAYMENT", "name": "Payment failures", "description": "Cards declined, payment not registered."},
+        {"code": "BILL-REFUND", "name": "Refund requests", "description": "Customer requests or asks about refunds."},
+        {"code": "BILL-PLAN", "name": "Plan and subscription changes", "description": "Upgrade, downgrade, cancellation, seat counts."},
+        {"code": "BILL-PRICING", "name": "Pricing questions", "description": "General pricing or quote requests."}
+      ]
+    },
+    {
+      "name": "Performance",
+      "description": "Speed, timeouts, availability and resource problems.",
+      "subcategories": [
+        {"code": "PERF-SLOW", "name": "Slow pages or actions", "description": "UI or API noticeably slow but functional."},
+        {"code": "PERF-TIMEOUT", "name": "Timeouts and errors under load", "description": "Requests timing out or failing intermittently."},
+        {"code": "PERF-OUTAGE", "name": "Service unavailable", "description": "Complete or near-complete unavailability."},
+        {"code": "PERF-LAG", "name": "Sync or data lag", "description": "Delayed updates, stale data, lagging dashboards."},
+        {"code": "PERF-RESOURCE", "name": "Resource limits", "description": "Storage, memory, rate limits, quota errors."}
+      ]
+    },
+    {
+      "name": "Integrations",
+      "description": "Third-party connections, APIs, webhooks and data movement.",
+      "subcategories": [
+        {"code": "INT-SYNC", "name": "Sync failures", "description": "Connected app stops synchronising data."},
+        {"code": "INT-API", "name": "API issues", "description": "Public API errors, authentication, documentation gaps."},
+        {"code": "INT-WEBHOOK", "name": "Webhook issues", "description": "Missing, duplicate or failing webhooks."},
+        {"code": "INT-THIRD-PARTY", "name": "Third-party service issues", "description": "External vendor service disruptions."},
+        {"code": "INT-EXPORT", "name": "Import and export issues", "description": "CSV/JSON import or export failures, mapping errors."}
+      ]
+    },
+    {
+      "name": "Product Functionality",
+      "description": "Core product features not working as expected.",
+      "subcategories": [
+        {"code": "FUNC-CREATE", "name": "Create actions", "description": "Cannot create records, projects or items."},
+        {"code": "FUNC-EDIT", "name": "Edit and update actions", "description": "Edits not saved, fields not updating."},
+        {"code": "FUNC-DELETE", "name": "Delete and archive actions", "description": "Cannot delete, archive or restore items."},
+        {"code": "FUNC-SEARCH", "name": "Search and filters", "description": "Search missing results, filters misbehaving."},
+        {"code": "FUNC-NOTIFY", "name": "Notifications", "description": "Missing, duplicate or misrouted notifications."},
+        {"code": "FUNC-REPORT", "name": "Reports and dashboards", "description": "Incorrect numbers, broken charts, missing reports."},
+        {"code": "FUNC-WORKFLOW", "name": "Workflows and automation", "description": "Automations not triggering or misbehaving."}
+      ]
+    },
+    {
+      "name": "Usability",
+      "description": "Ease of use, navigation, onboarding and accessibility.",
+      "subcategories": [
+        {"code": "UX-NAVIGATION", "name": "Navigation and findability", "description": "Cannot find features, confusing menu structure."},
+        {"code": "UX-ONBOARDING", "name": "Onboarding and setup", "description": "First-run experience, setup confusion."},
+        {"code": "UX-ACCESSIBILITY", "name": "Accessibility", "description": "Screen reader, keyboard, contrast, WCAG issues."},
+        {"code": "UX-LANGUAGE", "name": "Language and localization", "description": "Translations, date/number formats, locale."},
+        {"code": "UX-CONFUSING", "name": "Confusing interface", "description": "Unclear labels, error messages or flows."}
+      ]
+    },
+    {
+      "name": "Feature Request",
+      "description": "Requests for new capability or enhancement.",
+      "subcategories": [
+        {"code": "FR-NEW", "name": "New capability", "description": "Request for functionality that does not exist."},
+        {"code": "FR-ENHANCE", "name": "Enhancement", "description": "Improvement to existing functionality."},
+        {"code": "FR-INTEGRATION", "name": "Integration request", "description": "Request to connect a new third-party service."},
+        {"code": "FR-EXPORT", "name": "Export or reporting request", "description": "Request for new export or reporting options."}
+      ]
+    },
+    {
+      "name": "Other",
+      "description": "Anything that does not fit the categories above.",
+      "subcategories": [
+        {"code": "OTHER-GENERAL", "name": "General enquiry", "description": "Non-categorisable but clear enquiry."},
+        {"code": "OTHER-SECURITY", "name": "Security concern", "description": "Security reports or data-privacy concerns."},
+        {"code": "OTHER-DATA", "name": "Data request", "description": "Access, deletion or portability requests."},
+        {"code": "OTHER-COMPLIMENT", "name": "Positive feedback", "description": "Praise with no actionable issue."},
+        {"code": "OTHER-UNKNOWN", "name": "Unclear / insufficient information", "description": "Cannot be classified without clarification."}
+      ]
+    }
+  ],
+  "classification_rules": [
+    "Category is the primary problem area. Subcategory is the most specific matching code.",
+    "Sentiment describes the customer's emotional tone only.",
+    "Urgency describes actual customer and business impact, independent of sentiment.",
+    "A polite but blocking issue can be Negative in impact yet Neutral/Positive in tone.",
+    "For multi-issue tickets, classify the dominant issue by impact and list secondary issues separately.",
+    "Do not infer urgency from sentiment.",
+    "If the taxonomy does not fit, use Other / OTHER-UNKNOWN and document the case rather than guessing."
+  ],
+  "urgency_guidance": {
+    "Critical": "Complete blockage, security incident, or data loss affecting many users; no workaround.",
+    "High": "Core functionality broken for one or more users; workaround is painful or unavailable.",
+    "Medium": "Partial degradation or a significant inconvenience with a workable workaround.",
+    "Low": "Question, minor annoyance, or feature request with no immediate operational impact."
+  },
+  "sentiment_guidance": {
+    "Positive": "Grateful, complimentary or clearly satisfied tone.",
+    "Neutral": "Factual, unemotional or mixed tone.",
+    "Negative": "Frustrated, angry, disappointed or anxious tone."
+  }
+}

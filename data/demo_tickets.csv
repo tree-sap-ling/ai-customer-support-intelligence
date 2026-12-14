@@ -1,0 +1,201 @@
+ticket_id,created_at,subject,message,channel
+T0001,2026-02-01T23:25:00Z,Cannot create project,Really appreciate the help. The 'New project' button does nothing and shows no error. Thanks in advance.,email
+T0002,2026-06-10T10:47:00Z,Custom export,Third time writing about this. We would like to export reports in a custom CSV layout. Thanks.,chat
+T0003,2026-05-20T01:03:00Z,Import column order,You folks are great. The import preview shows the columns in the wrong order. Thanks in advance.,web_form
+T0004,2026-04-06T03:46:00Z,Sync stale,I hope you are well. Our CRM sync stopped and the last successful update was three days ago. We're considering alternatives.,email
+T0005,2026-06-17T19:42:00Z,Frequent logouts,Loving the product overall. I keep getting logged out after a couple of minutes and lose my work. This is blocking us completely.,phone
+T0006,2026-06-07T02:25:00Z,Duplicate notifications,Really appreciate the help. Duplicate email notifications arrive for ereally change. We're considering alternatives.,chat
+T0007,2026-04-03T01:31:00Z,Frequent logouts,You folks are great. I keep getting logged out after a couple of minutes and lose my work. This is hurting our team.,email
+T0008,2026-02-24T23:48:00Z,API pagination,"Good morning, API pagination is inconsistent and some records are skipped. Best regards",web_form
+T0009,2026-04-25T06:11:00Z,Dark mode,This is getting ridiculous. It would be great to have a dark theme for late-night work. I need this resolved today.,web_form
+T0010,2026-05-17T00:28:00Z,Settings moved,Third time writing about this. The settings page moved and our team cannot locate billing. Thanks.,phone
+T0011,2026-03-30T13:39:00Z,Charged twice,This is getting ridiculous. I was charged twice for the same billing period. Thanks in advance.,chat
+T0012,2026-02-20T19:15:00Z,SSO broken,Really appreciate the help. Our Okta SSO stopped working and nobody on the team can reach the workspace. Please fix this ASAP.,email
+T0013,2026-05-14T05:19:00Z,API 401,"Hey, The public API started returning 401 errors though the key has not changed. Best regards",phone
+T0014,2026-05-09T11:36:00Z,Sync stale,This is getting ridiculous. Our CRM sync stopped and the last successful update was three days ago. Cheers,chat
+T0015,2026-01-04T17:35:00Z,Edits not saved,Thanks so much! Changes to a task description disappear after I refresh. This is blocking us completely.,chat
+T0016,2026-02-07T09:41:00Z,Onboarding confusing,"Hello team, New team members cannot figure out how to create a first project. Please fix this ASAP.",chat
+T0017,2026-03-11T22:18:00Z,SAML error,I'm really frustrated. SAML login returns an error right after the identity provider step. Best regards,chat
+T0018,2026-05-13T04:10:00Z,Bulk edit,"Hello team, We would like a way to edit many records at once instead of one by one. Thanks in advance.",web_form
+T0019,2026-01-07T08:32:00Z,Refund unused service,"Hi there, Please refund the last invoice because the service went unused. We're considering alternatives.",web_form
+T0020,2026-05-09T21:15:00Z,Edits not saved,Quick question. Changes to a task description disappear after I refresh. This is hurting our team.,chat
+T0021,2026-06-05T05:33:00Z,Sync lag,I hope you are well. Data in the dashboard is lagging behind the source system by several hours. Cheers,web_form
+T0022,2026-05-17T16:18:00Z,Cannot create project,"Good morning, The 'New project' button does nothing and shows no error. Please fix this ASAP.",web_form
+T0023,2026-03-13T08:48:00Z,Refund unused service,Thanks so much! Please refund the last invoice because the service went unused. Please fix this ASAP.,email
+T0024,2026-06-15T12:15:00Z,2FA rejected,"Hey, The authenticator code is rejected ereally time and there is no fallback. Thanks.",email
+T0025,2026-04-26T10:01:00Z,Duplicate webhooks,"Hey, Webhooks are firing twice for the same event. We're considering alternatives.",email
+T0026,2026-05-30T21:17:00Z,Cannot log in,I'm very frustrated. I can't log in to my account even after resetting my password. Thanks in advance.,email
+T0027,2026-03-28T14:34:00Z,Duplicate notifications,"Good morning, Duplicate email notifications arrive for every change. Best regards",web_form
+T0028,2026-04-03T01:06:00Z,Storage quota,Reporting an issue. We hit a storage quota error although our plan should have room to spare. Let me know.,email
+T0029,2026-05-16T05:40:00Z,Mobile app,You folks are great. It would help to have a mobile app for approving requests. Best regards,phone
+T0030,2026-04-28T05:44:00Z,Refund unused service,Really appreciate the help. Please refund the last invoice because the service went unused. Cheers,web_form
+T0031,2026-02-09T11:34:00Z,API 401,"Good morning, The public API started returning 401 errors though the key has not changed. Thanks in advance.",email
+T0032,2026-06-15T04:31:00Z,Import column order,I hope you are well. The import preview shows the columns in the wrong order. Cheers,web_form
+T0033,2026-05-12T09:13:00Z,Charged twice,Third time writing about this. I was charged twice for the same billing period. Thanks in advance.,chat
+T0034,2026-06-11T12:14:00Z,Currency format,This is getting ridiculous. Currency is always USD and cannot be changed to EUR. I need this resolved today.,email
+T0035,2026-05-11T19:48:00Z,Frequent logouts,I hope you are well. I keep getting logged out after a couple of minutes and lose my work. Thanks.,web_form
+T0036,2026-03-16T10:12:00Z,Notifications missing,You folks are great. I stopped receiving assignment notifications. Let me know.,chat
+T0037,2026-01-08T20:55:00Z,Unclear request,I'm really frustrated. Something is odd with our account but I cannot tell you more yet. This is hurting our team.,phone
+T0038,2026-04-27T16:01:00Z,Slack integration,"Hello team, Could you add a native Slack integration for notifications? Please fix this ASAP.",phone
+T0039,2026-05-20T21:07:00Z,2FA rejected,Really appreciate the help. The authenticator code is rejected every time and there is no fallback. I need this resolved today.,email
+T0040,2026-05-04T23:55:00Z,Sync stale,I hope you are well. Our CRM sync stopped and the last successful update was three days ago. Cheers,email
+T0041,2026-01-18T17:55:00Z,Slack integration,I'm very frustrated. Could you add a native Slack integration for notifications? Please fix this ASAP.,web_form
+T0042,2026-03-22T02:13:00Z,Cannot delete,Third time writing about this. I am unable to archive or delete projects we no longer use. Please fix this ASAP.,chat
+T0043,2026-02-19T06:33:00Z,API 401,"Hey, The public API started returning 401 errors though the key has not changed. Please fix this ASAP.",phone
+T0044,2026-06-18T13:49:00Z,API pagination,"Support, API pagination is inconsistent and some records are skipped. I need this resolved today.",email
+T0045,2026-06-02T12:11:00Z,Sync stale,This is getting ridiculous. Our CRM sync stopped and the last successful update was three days ago. Best regards,email
+T0046,2026-05-05T13:57:00Z,Account locked,I hope you are well. My account is locked and the password reset email never arrives. Thanks.,email
+T0047,2026-05-24T03:51:00Z,Dashboard slow,"Hi there, The main dashboard takes about 40 seconds to load every morning. Cheers",web_form
+T0048,2026-03-29T02:22:00Z,Charged twice,Quick question. I was charged twice for the same billing period. We're considering alternatives.,email
+T0049,2026-04-23T23:00:00Z,Session expires,You folks are great. My session expires far too quickly even though I stay active. This is blocking us completely.,web_form
+T0050,2026-05-12T22:44:00Z,General question,Really appreciate the help. Could you clarify how the retention policy works for archived projects? We're considering alternatives.,phone
+T0051,2026-06-11T12:54:00Z,Screen reader,"Support, The main navigation is not announced correctly by VoiceOver. Thanks in advance.",email
+T0052,2026-05-28T10:46:00Z,2FA setup stuck,Thanks so much! Two-factor setup will not complete and the QR code never appears. Let me know.,phone
+T0053,2026-06-08T16:34:00Z,Account locked,Third time writing about this. My account is locked and the password reset email never arrives. Cheers,email
+T0054,2026-05-26T23:00:00Z,API pagination,This is getting ridiculous. API pagination is inconsistent and some records are skipped. This is hurting our team.,web_form
+T0055,2026-05-03T22:38:00Z,Onboarding confusing,I'm really frustrated. New team members can't figure out how to create a first project. Cheers,email
+T0056,2026-01-30T08:39:00Z,Vendor outage,Third time writing about this. Our email delivery partner is down and FlowBoard notifications are affected. Please fix this ASAP.,phone
+T0057,2026-01-22T14:11:00Z,Cannot log in,"Good morning, I cannot log in to my account even after resetting my password. Thanks in advance.",chat
+T0058,2026-05-08T17:47:00Z,Wrong assignee,"Good morning, Our automation runs but assigns the wrong owner. Best regards",web_form
+T0059,2026-02-08T01:30:00Z,Data export request,Quick question. Please send a copy of the data you hold for our account. We're considering alternatives.,phone
+T0060,2026-02-03T23:30:00Z,Cannot delete,"Hello team, I am unable to archive or delete projects we no longer use. Thanks.",phone
+T0061,2026-06-04T14:07:00Z,Duplicate notifications,Third time writing about this. Duplicate email notifications arrive for every change. This is hurting our team.,phone
+T0062,2026-03-26T12:57:00Z,SSO broken,This is getting ridiculous. Our Okta SSO stopped working and nobody on the team can reach the workspace. Cheers,email
+T0063,2026-06-26T02:47:00Z,Slack integration,Third time writing about this. Could you add a native Slack integration for notifications? We're considering alternatives.,chat
+T0064,2026-04-19T12:22:00Z,Empty chart,"Good morning, One chart shows zero values even though the table has data. Thanks in advance.",web_form
+T0065,2026-05-31T10:11:00Z,Slack integration,I'm really frustrated. Could you add a native Slack integration for notifications? Thanks.,chat
+T0066,2026-03-25T10:49:00Z,Screen reader,I hope you are well. The main navigation is not announced correctly by VoiceOver. Cheers,web_form
+T0067,2026-05-21T14:27:00Z,Slack integration,Third time writing about this. Could you add a native Slack integration for notifications? Thanks in advance.,phone
+T0068,2026-02-09T20:51:00Z,Report times out,"Support, Generating a monthly report times out and returns an error. This is hurting our team.",chat
+T0069,2026-02-03T11:49:00Z,Custom export,"Hi there, We would like to export reports in a custom CSV layout. Best regards",email
+T0070,2026-04-01T20:43:00Z,Slack integration,"Support, Could you add a native Slack integration for notifications? This is hurting our team.",phone
+T0071,2026-04-20T16:41:00Z,Service unavailable,I hope you are well. The app has been unavailable since 9am and our whole team is blocked. We're considering alternatives.,chat
+T0072,2026-01-06T19:07:00Z,Session expires,I'm really frustrated. My session expires far too quickly even though I stay active. I would like this resolved today.,chat
+T0073,2026-06-21T08:18:00Z,Edits not saved,"Good morning, Changes to a task description disappear after I refresh. Best regards",web_form
+T0074,2026-02-14T12:41:00Z,Refund after cancel,"Hi there, We cancelled last week but were still billed, so I'd like a refund. Thanks in advance.",phone
+T0075,2026-04-29T11:25:00Z,Mobile app,"Hey, It would help to have a mobile app for approving requests. Let me know.",phone
+T0076,2026-04-14T16:24:00Z,Cannot reach service,"Hello team, We can't reach the service at all and the status page is blank. Let me know.",web_form
+T0077,2026-04-01T12:27:00Z,Sync lag,"Hello team, Data in the dashboard is lagging behind the source system by several hours. This is hurting our team.",web_form
+T0078,2026-04-07T01:13:00Z,Search wrong results,Loving the product overall. Searching for a client by name returns unrelated results. Cheers,chat
+T0079,2026-02-21T11:39:00Z,Webhooks silent,I hope you are well. Outbound webhooks stopped delivering yesterday. Cheers,web_form
+T0080,2026-04-20T13:35:00Z,Cannot find export,Loving the product overall. I can't find the export button anywhere in the menu. Let me know.,email
+T0081,2026-04-12T12:32:00Z,Onboarding confusing,Thanks so much! New team members cannot figure out how to create a first project. Cheers,email
+T0082,2026-02-20T19:47:00Z,Edits not saved,Quick question. Changes to a task description disappear after I refresh. This is blocking us completely.,web_form
+T0083,2026-05-27T05:57:00Z,API pagination,Third time writing about this. API pagination is inconsistent and some records are skipped. Cheers,email
+T0084,2026-06-06T09:06:00Z,CRM sync stopped,Third time writing about this. New Salesforce records are not appearing in FlowBoard since yesterday. Please fix this ASAP.,email
+T0085,2026-03-03T17:24:00Z,Dashboard slow,Reporting an problem. The main dashboard takes about 40 seconds to load every morning. Thanks in advance.,chat
+T0086,2026-05-05T22:56:00Z,Service unavailable,I hope you are well. The app has been unavailable since 9am and our whole team is blocked. Please fix this ASAP.,phone
+T0087,2026-01-21T23:48:00Z,Security question,I'm really frustrated. We would like to review the data processing agreement before renewing. I need this resolved today.,web_form
+T0088,2026-05-01T19:06:00Z,Dashboard slow,"Hey, The main dashboard takes about 40 seconds to load ereally morning. We're considering alternatives.",email
+T0089,2026-01-18T21:44:00Z,Duplicate notifications,This is getting ridiculous. Duplicate email notifications arrive for every change. This is blocking us completely.,email
+T0090,2026-03-12T12:04:00Z,Onboarding confusing,"Hello team, New team members can't figure out how to create a first project. Best regards",email
+T0091,2026-02-22T23:47:00Z,Duplicate webhooks,You folks are great. Webhooks are firing twice for the same event. We're considering alternatives.,phone
+T0092,2026-06-24T21:16:00Z,Cannot reach service,"Hey, We cannot reach the service at all and the status page is blank. Thanks.",web_form
+T0093,2026-02-07T23:22:00Z,Report times out,"Hi there, Generating a monthly report times out and returns an error. Cheers",web_form
+T0094,2026-02-10T10:03:00Z,Onboarding confusing,I'm really frustrated. New team members cannot figure out how to create a first project. We're considering alternatives.,phone
+T0095,2026-04-07T07:40:00Z,Vendor outage,"Good morning, Our email delivery partner is down and FlowBoard notifications are affected. Cheers",web_form
+T0096,2026-03-01T14:12:00Z,2FA setup stuck,You folks are great. Two-factor setup will not complete and the QR code never appears. I need this resolved today.,email
+T0097,2026-02-16T05:27:00Z,Duplicate notifications,I'm really frustrated. Duplicate email notifications arrive for every change. Cheers,web_form
+T0098,2026-05-17T12:12:00Z,API pagination,"Good morning, API pagination is inconsistent and some records are skipped. Cheers",web_form
+T0099,2026-04-22T15:53:00Z,Invoice total wrong,"Hey, The invoice lists a different total than the plan we are on. Best regards",chat
+T0100,2026-05-06T22:07:00Z,Cannot log in,You folks are great. I cannot log in to my account even after resetting my password. This is hurting our team.,web_form
+T0101,2026-04-30T04:49:00Z,Security question,I'm really frustrated. We need to review the data processing agreement before renewing. Please fix this ASAP.,email
+T0102,2026-01-16T16:47:00Z,Wizard skips step,You folks are great. The setup wizard skips the step that imports contacts. We're considering alternatives.,web_form
+T0103,2026-06-07T14:30:00Z,Dashboard slow,I'm really frustrated. The main dashboard takes about 40 seconds to load ereally morning. We're considering alternatives.,email
+T0104,2026-05-03T01:02:00Z,2FA setup stuck,Thanks so much! Two-factor setup will not complete and the QR code never appears. Cheers,web_form
+T0105,2026-01-18T04:45:00Z,Sync stale,Third time writing about this. Our CRM sync stopped and the last successful update was three days ago. This is hurting our team.,web_form
+T0106,2026-03-22T11:20:00Z,Dark mode,Thanks so much! It would be great to have a dark theme for late-night work. Thanks.,email
+T0107,2026-01-03T05:07:00Z,Notifications missing,Really appreciate the help. I stopped receiving assignment notifications. I would like this resolved today.,chat
+T0108,2026-06-02T05:00:00Z,Account locked,You folks are great. My account is locked and the password reset email never arrives. I need this resolved today.,email
+T0109,2026-06-06T06:33:00Z,Currency format,"Hey, Currency is always USD and can't be changed to EUR. This is hurting our team.",email
+T0110,2026-02-25T08:21:00Z,Search wrong results,I'm very frustrated. Searching for a client by name returns unrelated results. Cheers,chat
+T0111,2026-03-27T10:41:00Z,Positive feedback,This is getting ridiculous. The new reporting view is excellent and our weekly review is much faster. I need this resolved today.,phone
+T0112,2026-05-28T20:29:00Z,Slack integration,"Support, Could you add a native Slack integration for notifications? Best regards",chat
+T0113,2026-06-22T02:23:00Z,Webhooks silent,Thanks so much! Outbound webhooks stopped delivering yesterday. Thanks in advance.,web_form
+T0114,2026-05-28T13:37:00Z,Account locked,I hope you are well. My account is locked and the password reset email never arrives. Let me know.,web_form
+T0115,2026-05-09T16:11:00Z,Onboarding confusing,Really appreciate the help. New team members cannot figure out how to create a first project. Thanks.,web_form
+T0116,2026-06-01T12:08:00Z,Screen reader,"Hey, The main navigation is not announced correctly by VoiceOver. I need this resolved today.",phone
+T0117,2026-06-22T20:42:00Z,Onboarding confusing,Third time writing about this. New team members can't figure out how to create a first project. Thanks.,email
+T0118,2026-01-16T21:45:00Z,Frequent logouts,"Hello team, I keep getting logged out after a couple of minutes and lose my work. This is hurting our team.",web_form
+T0119,2026-06-19T17:25:00Z,Cannot create project,Third time writing about this. The 'New project' button does nothing and shows no error. Thanks.,phone
+T0120,2026-03-09T15:38:00Z,2FA setup stuck,"Hi there, Two-factor setup will not complete and the QR code never appears. We're considering alternatives.",chat
+T0121,2026-01-23T22:21:00Z,Cannot create project,"Hi there, The 'New project' button does nothing and shows no error. Please fix this ASAP.",web_form
+T0122,2026-04-12T04:35:00Z,Service unavailable,I'm really frustrated. The app has been unavailable since 9am and our whole team is blocked. We're considering alternatives.,web_form
+T0123,2026-06-23T05:11:00Z,Edits not saved,Reporting an problem. Changes to a task description disappear after I refresh. Please fix this ASAP.,email
+T0124,2026-01-31T13:39:00Z,Data export request,Loving the product overall. Please send a copy of the data you hold for our account. We're considering alternatives.,web_form
+T0125,2026-06-12T09:33:00Z,CRM sync stopped,I hope you are well. New Salesforce records are not appearing in FlowBoard since yesterday. Thanks.,phone
+T0126,2026-02-08T16:54:00Z,Slack integration,You folks are great. Could you add a native Slack integration for notifications? Cheers,chat
+T0127,2026-03-06T04:37:00Z,2FA setup stuck,"Good morning, Two-factor setup will not complete and the QR code never appears. I need this resolved today.",phone
+T0128,2026-05-12T11:13:00Z,Empty chart,I hope you are well. One chart shows zero values even though the table has data. We're considering alternatives.,email
+T0129,2026-05-17T11:51:00Z,Dark mode,"Support, It would be great to have a dark theme for late-night work. I would like this resolved today.",email
+T0130,2026-03-13T18:19:00Z,Mobile app,Thanks so much! It would help to have a mobile app for approving requests. We're considering alternatives.,web_form
+T0131,2026-05-13T12:00:00Z,Date format,This is getting ridiculous. Dates show as MM/DD/YYYY but we need DD/MM/YYYY. Let me know.,email
+T0132,2026-06-03T16:54:00Z,2FA rejected,Quick question. The authenticator code is rejected every time and there is no fallback. Let me know.,email
+T0133,2026-06-24T18:13:00Z,Cannot delete,"Hey, I am unable to archive or delete projects we no longer use. Cheers",email
+T0134,2026-04-08T21:13:00Z,Archive option missing,Thanks so much! The archive option is missing for older items. Best regards,chat
+T0135,2026-04-21T20:47:00Z,Bulk edit,"Hey, We need a way to edit many records at once instead of one by one. We're considering alternatives.",web_form
+T0136,2026-05-25T17:05:00Z,Frequent logouts,"Hello team, I keep getting logged out after a couple of minutes and lose my work. Please fix this ASAP.",chat
+T0137,2026-06-29T00:53:00Z,Change billing cycle,"Good morning, How do I downgrade from annual to monthly billing? This is hurting our team.",chat
+T0138,2026-04-26T17:53:00Z,Edits not saved,"Good morning, Changes to a task description disappear after I refresh. Let me know.",phone
+T0139,2026-02-19T12:47:00Z,Dark mode,Reporting an problem. It would be great to have a dark theme for late-night work. This is hurting our team.,web_form
+T0140,2026-01-25T03:07:00Z,General question,"Support, Could you clarify how the retention policy works for archived projects? We're considering alternatives.",email
+T0141,2026-05-09T15:22:00Z,Frequent logouts,I hope you are well. I keep getting logged out after a couple of minutes and lose my work. This is blocking us completely.,chat
+T0142,2026-01-08T09:37:00Z,SSO broken,"Hi there, Our Okta SSO stopped working and nobody on the team can reach the workspace. Let me know.",phone
+T0143,2026-05-11T20:05:00Z,Custom export,I'm really frustrated. We need to export reports in a custom CSV layout. This is hurting our team.,web_form
+T0144,2026-05-11T15:08:00Z,Search wrong results,Reporting an issue. Searching for a client by name returns unrelated results. This is hurting our team.,web_form
+T0145,2026-03-25T04:03:00Z,SAML error,Really appreciate the help. SAML login returns an error right after the identity provider step. This is hurting our team.,chat
+T0146,2026-06-15T04:30:00Z,Card declined,"Hey, The card on file was declined even though it works elsewhere. I would like this resolved today.",web_form
+T0147,2026-02-24T05:35:00Z,Reports slow,I hope you are well. Reports are noticeably slow and sometimes take minutes to open. This is blocking us completely.,email
+T0148,2026-06-24T12:40:00Z,Card declined,I hope you are well. The card on file was declined even though it works elsewhere. Cheers,chat
+T0149,2026-04-06T08:50:00Z,Unclear field error,This is getting ridiculous. The error message does not say which field is invalid. We're considering alternatives.,email
+T0150,2026-02-06T14:27:00Z,Service unavailable,Quick question. The app has been unavailable since 9am and our whole team is blocked. I need this resolved today.,chat
+T0151,2026-06-10T22:20:00Z,Task form closes,Thanks so much! I can't create a task and the form silently closes. Thanks.,chat
+T0152,2026-02-23T09:42:00Z,Vendor outage,Third time writing about this. Our email delireally partner is down and FlowBoard notifications are affected. Let me know.,phone
+T0153,2026-02-18T18:54:00Z,Duplicate webhooks,"Good morning, Webhooks are firing twice for the same event. Thanks in advance.",email
+T0154,2026-04-12T03:58:00Z,SAML error,"Good morning, SAML login returns an error right after the identity provider step. Let me know.",web_form
+T0155,2026-02-04T07:51:00Z,Unclear request,"Hey, Something is odd with our account but I cannot tell you more yet. Let me know.",email
+T0156,2026-05-04T00:38:00Z,Custom export,Reporting an problem. We would like to export reports in a custom CSV layout. We're considering alternatives.,chat
+T0157,2026-05-31T16:55:00Z,Custom export,Loving the product overall. We would like to export reports in a custom CSV layout. Please fix this ASAP.,email
+T0158,2026-05-29T19:32:00Z,Sign-in rejected,Reporting an issue. The sign-in page says invalid credentials for a password I know is correct. This is hurting our team.,phone
+T0159,2026-04-11T07:51:00Z,Unclear request,You folks are great. Something is odd with our account but I cannot tell you more yet. Cheers,web_form
+T0160,2026-02-24T14:16:00Z,Report mismatch,"Good morning, The revenue report total differs from the dashboard. Please fix this ASAP.",chat
+T0161,2026-01-18T20:15:00Z,Webhooks silent,Thanks so much! Outbound webhooks stopped delivering yesterday. Please fix this ASAP.,phone
+T0162,2026-06-23T22:58:00Z,Wrong assignee,I hope you are well. Our automation runs but assigns the wrong owner. Thanks in advance.,chat
+T0163,2026-03-22T02:00:00Z,Reports slow,Thanks so much! Reports are noticeably slow and sometimes take minutes to open. I need this resolved today.,phone
+T0164,2026-03-28T19:54:00Z,Archive option missing,You folks are great. The archive option is missing for older items. Please fix this ASAP.,chat
+T0165,2026-04-22T13:14:00Z,Cannot log in,I hope you are well. I can't log in to my account even after resetting my password. Please fix this ASAP.,email
+T0166,2026-04-24T15:07:00Z,Search wrong results,Reporting an issue. Searching for a client by name returns unrelated results. Let me know.,email
+T0167,2026-03-11T01:05:00Z,Account locked,Third time writing about this. My account is locked and the password reset email never arrives. Please fix this ASAP.,web_form
+T0168,2026-04-15T07:30:00Z,Import column order,Thanks so much! The import preview shows the columns in the wrong order. We're considering alternatives.,chat
+T0169,2026-04-03T09:54:00Z,Webhooks silent,Really appreciate the help. Outbound webhooks stopped delivering yesterday. Thanks.,chat
+T0170,2026-03-16T10:12:00Z,Refund unused service,Third time writing about this. Please refund the last invoice because the service went unused. We're considering alternatives.,phone
+T0171,2026-02-28T06:15:00Z,Slack integration,Loving the product overall. Could you add a native Slack integration for notifications? Best regards,email
+T0172,2026-05-24T01:25:00Z,Custom export,"Hey, We would like to export reports in a custom CSV layout. Thanks.",phone
+T0173,2026-02-18T00:01:00Z,Service unavailable,Third time writing about this. The app has been unavailable since 9am and our whole team is blocked. Thanks in advance.,chat
+T0174,2026-01-21T17:48:00Z,API pagination,I hope you are well. API pagination is inconsistent and some records are skipped. Thanks.,web_form
+T0175,2026-03-19T22:14:00Z,Task form closes,"Hey, I can't create a task and the form silently closes. Thanks.",chat
+T0176,2026-02-15T21:54:00Z,Cannot log in,Third time writing about this. I cannot log in to my account even after resetting my password. Thanks in advance.,web_form
+T0177,2026-03-17T18:26:00Z,Change billing cycle,Really appreciate the help. How do I downgrade from annual to monthly billing? I need this resolved today.,phone
+T0178,2026-03-26T22:24:00Z,Security question,Thanks so much! We would like to review the data processing agreement before renewing. Thanks.,email
+T0179,2026-01-06T09:26:00Z,Custom fields lost,Third time writing about this. Edits to custom fields are not saved for some records. Thanks in advance.,web_form
+T0180,2026-03-11T06:28:00Z,API 401,I'm really frustrated. The public API started returning 401 errors though the key has not changed. Thanks in advance.,chat
+T0181,2026-05-31T07:05:00Z,Custom export,I hope you are well. We would like to export reports in a custom CSV layout. Cheers,email
+T0182,2026-04-11T17:31:00Z,Bulk edit,Reporting an issue. We would like a way to edit many records at once instead of one by one. This is blocking us completely.,web_form
+T0183,2026-04-12T05:30:00Z,CRM sync stopped,"Hello team, New Salesforce records are not appearing in FlowBoard since yesterday. This is blocking us completely.",phone
+T0184,2026-01-09T02:43:00Z,Import column order,"Hello team, The import preview shows the columns in the wrong order. We're considering alternatives.",phone
+T0185,2026-02-06T08:09:00Z,Mobile app,"Hi there, It would help to have a mobile app for approving requests. Let me know.",chat
+T0186,2026-02-12T11:21:00Z,Dashboard slow,I'm really frustrated. The main dashboard takes about 40 seconds to load every morning. Cheers,phone
+T0187,2026-01-29T11:16:00Z,Refund after cancel,"Good morning, We cancelled last week but were still billed, so I'd like a refund. Thanks in advance.",phone
+T0188,2026-01-04T03:58:00Z,Charged twice,I'm really frustrated. I was charged twice for the same billing period. This is hurting our team.,chat
+T0189,2026-02-04T18:53:00Z,Duplicate webhooks,"Hey, Webhooks are firing twice for the same event. Cheers",web_form
+T0190,2026-05-10T12:11:00Z,Slack integration,I hope you are well. Could you add a native Slack integration for notifications? Please fix this ASAP.,web_form
+T0191,2026-03-10T15:24:00Z,Cannot log in,"Hey, I can't log in to my account even after resetting my password. Thanks in advance.",phone
+T0192,2026-04-08T13:46:00Z,Onboarding confusing,Thanks so much! New team members cannot figure out how to create a first project. This is hurting our team.,chat
+T0193,2026-04-16T20:36:00Z,Search wrong results,"Good morning, Searching for a client by name returns unrelated results. Thanks.",phone
+T0194,2026-06-11T17:56:00Z,Custom export,Thanks so much! We need to export reports in a custom CSV layout. I would like this resolved today.,chat
+T0195,2026-01-12T19:27:00Z,Bulk edit,Really appreciate the help. We need a way to edit many records at once instead of one by one. We're considering alternatives.,phone
+T0196,2026-02-12T16:37:00Z,Task form closes,"Support, I can't create a task and the form silently closes. I would like this resolved today.",phone
+T0197,2026-05-26T19:51:00Z,Wizard skips step,"Good morning, The setup wizard skips the step that imports contacts. Thanks.",email
+T0198,2026-04-12T04:14:00Z,Screen reader,"Good morning, The main navigation is not announced correctly by VoiceOver. Best regards",phone
+T0199,2026-05-04T15:10:00Z,Refund after cancel,"I hope you are well. We cancelled last week but were still billed, so I'd like a refund. Thanks.",phone
+T0200,2026-05-19T11:06:00Z,Edits not saved,You folks are great. Changes to a task description disappear after I refresh. This is hurting our team.,phone

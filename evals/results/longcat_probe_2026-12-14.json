@@ -1,0 +1,41 @@
+{
+  "measurement_type": "api_connectivity_probe",
+  "note": "This is a single connectivity measurement of the LongCat API, NOT a classification benchmark or quality evaluation. Model output quality is not assessed here.",
+  "performed_by": "Product Owner (independent run outside the Docker sandbox, using a reviewed copy of scripts/probe_longcat.py)",
+  "date": "2026-12-14",
+  "environment": {
+    "base_url": "https://api.longcat.chat/openai/v1",
+    "endpoint": "https://api.longcat.chat/openai/v1/chat/completions",
+    "protocol": "OpenAI-compatible chat completions",
+    "model": "LongCat-2.0",
+    "thinking": {"type": "disabled"},
+    "http_redirects": "disabled",
+    "timeout_seconds": 30
+  },
+  "request": {
+    "prompt": "Reply with the single word: OK",
+    "max_tokens": 16,
+    "number_of_measured_requests": 1
+  },
+  "result": {
+    "http_status": 200,
+    "response_content": "OK",
+    "end_to_end_latency_seconds": 3.254,
+    "usage": {
+      "prompt_tokens": 17,
+      "completion_tokens": 2,
+      "total_tokens": 19
+    },
+    "exit_code": 0
+  },
+  "interpretation": {
+    "connectivity": "confirmed",
+    "schema_assumed_openai_compatible": true,
+    "thinking_field_accepted": true,
+    "redirect_handling_verified": "not exercised in this run; enforced in probe code and covered by offline unit tests"
+  },
+  "caveats": [
+    "Single request, so latency is not a stable performance estimate.",
+    "No classification accuracy, latency distribution or reliability claims are made."
+  ]
+}
