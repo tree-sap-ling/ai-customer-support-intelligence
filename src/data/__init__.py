@@ -7,13 +7,19 @@ from __future__ import annotations
 
 import csv
 import random
+import re
 from dataclasses import dataclass
 from datetime import datetime, timedelta
 from typing import List, Tuple
 
 REQUIRED_COLUMNS = ["ticket_id", "created_at", "subject", "message", "channel"]
-CHANNELS = ["email", "chat", "web_form", "phone"]
+SUPPORTED_CHANNELS = ["email", "chat", "web_form", "phone"]
+# Backwards-compatible alias used by the demo generator.
+CHANNELS = SUPPORTED_CHANNELS
 TIMESTAMP_FORMAT = "%Y-%m-%dT%H:%M:%SZ"
+# Exact shape of a canonical UTC timestamp. Calendar validity (real day, month,
+# hour, ...) is checked separately with datetime.strptime.
+TIMESTAMP_PATTERN = re.compile(r"^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$")
 
 # Demo generation defaults (documented fixed seed).
 DEMO_COUNT = 200
@@ -22,7 +28,12 @@ DEMO_PATH = "data/demo_tickets.csv"
 
 
 class DataValidationError(Exception):
-    """Raised when ingested ticket data fails validation."""
+    """Raised when ingested ticket data fails validation.
+
+    The message is safe to show in a UI: it contains only field names, row
+    numbers and short metadata values (ids, channels, timestamps). Customer
+    message text is never included.
+    """
 
 
 @dataclass
@@ -35,66 +46,192 @@ class Ticket:
 
 
 def validate_timestamp(value: str) -> bool:
+    """Return True only for an exact, valid UTC calendar timestamp.
+
+    Both the literal format (``YYYY-MM-DDTHH:MM:SSZ``) and the calendar
+    validity (for example February 30th is rejected) are checked.
+    """
+    if not isinstance(value, str) or not TIMESTAMP_PATTERN.match(value):
+        return False
     try:
         datetime.strptime(value, TIMESTAMP_FORMAT)
-        return True
     except (ValueError, TypeError):
         return False
+    return True
+
+
+def validate_channel(value: str) -> bool:
+    """Return True when `value` is one of the supported channels."""
+    return value in SUPPORTED_CHANNELS
+
+
+def _duplicate_values(values: List[str]) -> List[str]:
+    """Return duplicate entries in their first-seen order."""
+    seen = set()
+    duplicates: List[str] = []
+    for value in values:
+        if value in seen and value not in duplicates:
+            duplicates.append(value)
+        seen.add(value)
+    return duplicates
+
+
+def _field(record: dict, name: str) -> str:
+    """Return a stripped string field; missing/None becomes an empty string."""
+    value = record.get(name)
+    return "" if value is None else str(value).strip()
+
+
+def _build_ticket(record: dict, line_number: int, seen_ids: set) -> Ticket:
+    """Validate one CSV row and return a Ticket.
+
+    Raises DataValidationError with the row number and the offending field.
+    """
+    ticket_id = _field(record, "ticket_id")
+    if not ticket_id:
+        raise DataValidationError(
+            f"row {line_number}: field 'ticket_id' must not be empty"
+        )
+    if ticket_id in seen_ids:
+        raise DataValidationError(
+            f"row {line_number}: duplicate ticket_id {ticket_id!r}"
+        )
+    seen_ids.add(ticket_id)
+
+    created_at = _field(record, "created_at")
+    if not created_at:
+        raise DataValidationError(
+            f"row {line_number}: field 'created_at' must not be empty"
+        )
+    if not TIMESTAMP_PATTERN.match(created_at):
+        raise DataValidationError(
+            f"row {line_number}: field 'created_at' has an invalid timestamp "
+            f"format: {created_at!r}; expected YYYY-MM-DDTHH:MM:SSZ"
+        )
+    try:
+        datetime.strptime(created_at, TIMESTAMP_FORMAT)
+    except ValueError as exc:
+        raise DataValidationError(
+            f"row {line_number}: field 'created_at' is not a valid calendar "
+            f"date: {created_at!r}"
+        ) from exc
+
+    channel = _field(record, "channel")
+    if not channel:
+        raise DataValidationError(
+            f"row {line_number}: field 'channel' must not be empty"
+        )
+    if channel not in SUPPORTED_CHANNELS:
+        raise DataValidationError(
+            f"row {line_number}: field 'channel' has an unsupported value "
+            f"{channel!r}; expected one of: {', '.join(SUPPORTED_CHANNELS)}"
+        )
+
+    subject = _field(record, "subject")
+    if not subject:
+        raise DataValidationError(
+            f"row {line_number}: field 'subject' must not be empty"
+        )
+
+    message = _field(record, "message")
+    if not message:
+        raise DataValidationError(
+            f"row {line_number}: field 'message' must not be empty"
+        )
+
+    return Ticket(
+        ticket_id=ticket_id,
+        created_at=created_at,
+        subject=subject,
+        message=message,
+        channel=channel,
+    )
 
 
 def read_tickets(path: str) -> List[Ticket]:
     """Read and validate a ticket CSV.
 
-    Raises DataValidationError for a missing file, missing columns, an empty
-    dataset, empty IDs, duplicate ticket IDs, malformed timestamps, or empty
-    subject/message. Duplicate IDs are rejected, not silently dropped.
+    Input contract:
+    - UTF-8 encoding. An optional leading UTF-8 BOM is accepted and removed.
+    - Comma-separated, with a header row.
+    - Required columns: ticket_id, created_at, subject, message, channel.
+    - Extra columns are allowed and ignored (they are not read into Ticket).
+    - `created_at` must be an exact valid UTC calendar timestamp in
+      YYYY-MM-DDTHH:MM:SSZ form.
+    - `channel` must be one of email, chat, web_form, phone.
+    - No field may be empty or whitespace-only.
+    - ticket_id values must be unique.
+
+    Normalisation policy (documented, unchanged): every parsed field value is
+    stripped of leading and trailing whitespace before validation and storage
+    (`_field` / `Ticket`). Values are never otherwise rewritten; internal
+    whitespace, case and punctuation are preserved exactly. Empty and
+    whitespace-only values are rejected, not coerced to defaults.
+
+    Validation is deterministic and fails fast: the first problem is raised as
+    DataValidationError. Invalid records are never dropped, missing values are
+    never fabricated and malformed input is never silently corrected.
+
+    Raises DataValidationError for a missing file, invalid UTF-8, a missing or
+    duplicate header, missing required columns, an empty/header-only file, a
+    malformed CSV record, a wrong field count, or any invalid field value.
     """
     try:
-        with open(path, newline="", encoding="utf-8") as handle:
-            reader = csv.DictReader(handle)
-            fieldnames = reader.fieldnames or []
-            missing = [c for c in REQUIRED_COLUMNS if c not in fieldnames]
-            if missing:
-                raise DataValidationError(f"missing required columns: {', '.join(missing)}")
-
-            tickets: List[Ticket] = []
-            seen = set()
-            for line_number, row in enumerate(reader, start=2):
-                ticket_id = (row.get("ticket_id") or "").strip()
-                if not ticket_id:
-                    raise DataValidationError(f"empty ticket_id at line {line_number}")
-                if ticket_id in seen:
-                    raise DataValidationError(
-                        f"duplicate ticket_id {ticket_id!r} at line {line_number}"
-                    )
-                seen.add(ticket_id)
-
-                created_at = (row.get("created_at") or "").strip()
-                if not validate_timestamp(created_at):
-                    raise DataValidationError(
-                        f"malformed timestamp {created_at!r} at line {line_number}"
-                    )
-
-                subject = (row.get("subject") or "").strip()
-                message = (row.get("message") or "").strip()
-                if not subject or not message:
-                    raise DataValidationError(f"empty subject or message at line {line_number}")
-
-                tickets.append(
-                    Ticket(
-                        ticket_id=ticket_id,
-                        created_at=created_at,
-                        subject=subject,
-                        message=message,
-                        channel=(row.get("channel") or "").strip(),
-                    )
-                )
-
-            if not tickets:
-                raise DataValidationError("dataset is empty")
-            return tickets
+        handle = open(path, "r", encoding="utf-8-sig", newline="")
     except FileNotFoundError as exc:
         raise DataValidationError(f"file not found: {path}") from exc
+
+    with handle:
+        reader = csv.reader(handle, strict=True)
+        # csv.reader.line_num is the authoritative physical source line: it
+        # counts lines consumed from the file, including lines inside quoted
+        # multiline fields. Do not recompute line numbers from row indexes.
+        try:
+            try:
+                header = next(reader)
+            except StopIteration:
+                raise DataValidationError(f"file is empty: {path}") from None
+
+            duplicates = _duplicate_values(header)
+            if duplicates:
+                raise DataValidationError(
+                    f"duplicate column names: {', '.join(duplicates)}"
+                )
+
+            missing = [c for c in REQUIRED_COLUMNS if c not in header]
+            if missing:
+                raise DataValidationError(
+                    f"missing required columns: {', '.join(missing)}"
+                )
+
+            tickets: List[Ticket] = []
+            seen_ids: set = set()
+            while True:
+                # Line number of the record about to be read (header is line 1).
+                line_number = reader.line_num + 1
+                try:
+                    row = next(reader)
+                except StopIteration:
+                    break
+                if len(row) != len(header):
+                    raise DataValidationError(
+                        f"row {line_number}: expected {len(header)} fields, "
+                        f"found {len(row)}"
+                    )
+                record = dict(zip(header, row))
+                tickets.append(_build_ticket(record, line_number, seen_ids))
+
+            if not tickets:
+                raise DataValidationError(
+                    f"file contains a header but no ticket rows: {path}"
+                )
+            return tickets
+        except UnicodeDecodeError as exc:
+            raise DataValidationError(f"file is not valid UTF-8: {path}") from exc
+        except csv.Error as exc:
+            raise DataValidationError(
+                f"malformed CSV record near line {reader.line_num}: {exc}"
+            ) from exc
 
 
 # --- Deterministic synthetic generation -----------------------------------

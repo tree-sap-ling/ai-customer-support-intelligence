@@ -185,3 +185,75 @@ Each significant decision gets an entry below.
   artifacts.
 - Consequences: an approved, versioned classification scheme; dataset labels
   can be referenced independently without implying the taxonomy is draft.
+
+## ADR-016: Deterministic, fail-fast CSV ingestion with explicit extra-column and BOM policy
+
+- Status: accepted (Sprint 3.4)
+- Context: the classifier needs a reliable, reusable ingestion step before any
+  AI work, and invalid input must not silently produce partial or fabricated
+  data.
+- Decision: extend `src/data/__init__.py` rather than rewrite it. Validate
+  deterministically and fail fast on the first problem, raising
+  `DataValidationError` with the row/field where possible. Allow extra CSV
+  columns (ignored) and accept one leading UTF-8 BOM. Never drop invalid
+  records, fabricate values or auto-correct input. Canonical timestamp is
+  exactly `YYYY-MM-DDTHH:MM:SSZ` with calendar validity enforced.
+- Consequences: predictable, UI-safe errors; stricter input contract; extra
+  columns are tolerated but renamed required columns are rejected.
+
+## ADR-017: Taxonomy loaded from configs, not duplicated in code
+
+- Status: accepted (Sprint 3.4)
+- Context: classification values must have one authoritative source and be
+  reusable without Streamlit or the LLM provider.
+- Decision: `src/taxonomy/` loads and validates `configs/taxonomy.json` and
+  exposes query helpers (`list_categories`, `list_subcategories`,
+  `is_valid_pair`, `is_valid_sentiment`, `is_valid_urgency`). No taxonomy
+  values are duplicated in Python constants; the loader adds no rules.
+- Consequences: single source of truth; taxonomy changes are data changes;
+  structural validity is enforced at load time.
+
+## ADR-018: Offline unittest coverage with in-test fixtures
+
+- Status: accepted (Sprint 3.4)
+- Context: ingestion and taxonomy must be verified without holdout/reference
+  data or new dependencies.
+- Decision: cover valid input and the important failure cases with Python
+  standard library unittest and small temporary/in-test fixtures; keep the
+  existing probe tests intact.
+- Consequences: dependency-free, deterministic verification; no evaluation
+  data leaks into tests.
+
+## ADR-019: Complete taxonomy guidance, MVP compatibility contract and immutable taxonomy objects
+
+- Status: accepted (Sprint 3.4.1)
+- Context: the runtime taxonomy silently dropped the approved sentiment
+  definitions, urgency definitions and category boundaries, so the future
+  prompt builder could not access the full classification guidance. The
+  loader also accepted any version, status and label values, and its nested
+  collections were mutable.
+- Decision: extend (not rewrite) `src/taxonomy/` to parse and validate
+  `sentiment_guidance`, `urgency_guidance` and `category_boundaries`,
+  preserving all definitions and rules verbatim. Enforce the application
+  compatibility contract — version `1.0.0`, status
+  `approved-product-owner-mvp`, exactly `Positive/Neutral/Negative` and
+  `Low/Medium/High/Critical` — as runtime constants, while keeping
+  `configs/taxonomy.json` the authoritative source of business definitions.
+  Make nested collections immutable tuples, remove the duplicate channel
+  validator (channel validation belongs to ingestion) and keep query methods
+  returning independent lists.
+- Consequences: the complete approved guidance is available to the prompt
+  builder; unsupported taxonomy metadata and label sets are rejected at load
+  time; callers cannot mutate loaded taxonomy objects; taxonomy changes
+  remain data changes.
+
+## ADR-020: Physical line tracking in CSV validation
+
+- Status: accepted (Sprint 3.4.1)
+- Context: row numbers were derived from a row counter, so an invalid record
+  following a quoted multiline record was reported at the wrong physical line.
+- Decision: use `csv.reader.line_num` as the single source of physical line
+  numbers in `src/data/__init__.py`, and document the leading/trailing
+  whitespace normalisation policy.
+- Consequences: row/line references in validation errors match the real source
+  file; no change to validation semantics or the demo generator.

@@ -1,6 +1,6 @@
 # Project Status
 
-Last updated: Sprint 3.3.2 — Final adjudication, holdout freeze and taxonomy versioning.
+Last updated: Sprint 3.4.1 — Final data and taxonomy validation fixes.
 
 ## Sprint 1 — Project Foundation
 
@@ -362,6 +362,104 @@ Still to do:
 - SQLite storage layer.
 - (Not started: AI classifier, dashboard.)
 
+## Sprint 3.4 — Automated Data Validation and Taxonomy Loading
+
+Status: complete.
+
+Done:
+- Extended `src/data/__init__.py` (no rewrite of the generator or `Ticket`):
+  deterministic CSV ingestion with fail-fast validation and actionable
+  row/field-level errors safe for a future Streamlit UI.
+- New validation coverage: missing file, empty and header-only files, missing
+  required columns, duplicate headers, malformed CSV records, wrong field
+  count, empty/whitespace-only fields, duplicate ticket IDs, invalid calendar
+  dates, invalid timestamp formats, unsupported channels and invalid UTF-8.
+- Explicit, documented policy: extra CSV columns are allowed and ignored;
+  a single leading UTF-8 BOM is accepted and removed. No invalid record is
+  dropped, no value is fabricated, nothing is silently corrected.
+- Exact canonical timestamp `YYYY-MM-DDTHH:MM:SSZ` enforced, including calendar
+  validity (e.g. 2026-02-30 rejected).
+- New reusable `src/taxonomy/` loader. `configs/taxonomy.json` remains the
+  single authoritative source; no taxonomy is duplicated in Python constants.
+  Provides loading/validation plus `list_categories`, `list_subcategories`,
+  `is_valid_pair`, `is_valid_sentiment`, `is_valid_urgency`. Independent of
+  Streamlit and the LLM provider.
+- Added `tests/test_data_ingestion.py` and `tests/test_taxonomy.py` using
+  unittest and in-test fixtures; no holdout or reference data used. Preserved
+  the existing `tests/test_probe_longcat.py`.
+
+Verification (actual runs):
+- `python3 -m unittest discover -s tests` -> Ran 52 tests, OK, exit status 0
+  (39 new + 13 existing probe tests).
+- Demo dataset `data/demo_tickets.csv` loads with exactly 200 tickets; all
+  channels valid.
+- Taxonomy v1.0.0 loads: 8 categories, 41 subcategory codes, 3 sentiment and
+  4 urgency labels; pair validation works (`AUTH-LOGIN` valid,
+  `BILL-INVOICE` invalid under Authentication).
+- `python3 -m py_compile` -> SYNTAX_OK.
+- No changes to demo, development or holdout datasets; taxonomy v1.0.0
+  unchanged; no new dependencies; no network or API calls.
+
+Interface summary:
+- Ingestion: `read_tickets(path)`, `validate_timestamp`, `validate_channel`,
+  `Ticket`, `DataValidationError`.
+- Taxonomy: `load_taxonomy`, `parse_taxonomy`, `Taxonomy`, `TaxonomyError`.
+
+Remaining limitations:
+- Ingestion fails fast on the first problem; it does not return a full list of
+  all validation errors in one pass.
+- Extra columns are ignored, so a file relying on a renamed required column is
+  rejected rather than mapped.
+- The taxonomy loader validates structure, not the semantics of free-text
+  guidance fields.
+
+## Sprint 3.4.1 — Final Data and Taxonomy Validation Fixes
+
+Status: complete.
+
+Done:
+- `src/taxonomy/` now parses and validates the complete approved guidance:
+  `sentiment_guidance`, `urgency_guidance` and `category_boundaries` are
+  required fields and are preserved verbatim (no summarising or rewriting).
+  The real v1.0.0 taxonomy exposes all three sections.
+- Enforced the MVP compatibility contract in the loader: version exactly
+  `1.0.0`, status exactly `approved-product-owner-mvp`, sentiment labels
+  exactly `Positive/Neutral/Negative`, urgency labels exactly
+  `Low/Medium/High/Critical`. Unsupported, missing and additional values are
+  rejected with a clear message. The JSON remains the authoritative source of
+  business definitions, categories, subcategories and rules.
+- Added structural validation for the guidance schema: missing fields,
+  non-object guidance, missing label definitions, empty definitions, missing
+  or empty `rules`, unexpected guidance keys and empty boundaries are rejected.
+- Made all nested taxonomy collections immutable tuples (categories,
+  subcategories, guidance definitions, rules, boundaries, label sets); query
+  methods still return independent lists. Removed the duplicate
+  `is_valid_channel` helper (channel validation belongs to ingestion).
+- `src/data/__init__.py` now uses `csv.reader.line_num` for physical source
+  line numbers, so an invalid record after a quoted multiline record is
+  reported at the correct line. Documented the leading/trailing whitespace
+  normalisation policy.
+- Demo dataset regression test now fails (not skips) when
+  `data/demo_tickets.csv` is missing.
+- Updated synthetic test fixtures to the required status and full guidance
+  schema, and added regression tests for the failure cases above.
+
+Verification (actual runs):
+- `python3 -m unittest discover -s tests` -> Ran 77 tests, OK, exit status 0;
+  0 failures, 0 errors, 0 skipped.
+- Real taxonomy loads: 8 categories, 41 subcategories, 3 sentiment and 4
+  urgency labels, 7 classification rules, 3 sentiment guidance entries,
+  4 urgency guidance entries, 10 category boundaries.
+- Demo dataset `data/demo_tickets.csv` loads with exactly 200 tickets.
+- `git diff --check` -> clean (no output).
+- `configs/taxonomy.json` unchanged; no dataset changes; no new dependencies;
+  no network or API calls.
+
+Interface summary (updated):
+- Taxonomy: `load_taxonomy`, `parse_taxonomy`, `Taxonomy`, `TaxonomyError`;
+  `Taxonomy` additionally exposes immutable `sentiment_guidance`,
+  `urgency_guidance` and `category_boundaries`. `is_valid_channel` removed.
+
 ## Roadmap
 
 ### Sprint 1 — Foundation — complete
@@ -371,7 +469,9 @@ Still to do:
 ### Sprint 3.2.1 — Adjudication and taxonomy refinement — complete
 ### Sprint 3.2.2 — Pre-commit quality fixes — complete
 ### Sprint 3.3 — Holdout dataset — frozen v1.0.0 (final adjudication applied)
-### Sprint 3.3.2 — Data and models — not started
+### Sprint 3.3.2 — Data and models — ingestion and taxonomy complete; models/storage pending
+### Sprint 3.4 — Data validation and taxonomy loading — complete
+### Sprint 3.4.1 — Final data and taxonomy validation fixes — complete
 ### Sprint 4 — AI integration
 - AI client, prompt templates, per-ticket analysis.
 
