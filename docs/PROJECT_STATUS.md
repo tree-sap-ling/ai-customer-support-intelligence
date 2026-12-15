@@ -1,6 +1,6 @@
 # Project Status
 
-Last updated: Sprint 3.4.1 — Final data and taxonomy validation fixes.
+Last updated: Sprint 4.1 — Single-ticket AI classification engine (offline).
 
 ## Sprint 1 — Project Foundation
 
@@ -460,6 +460,149 @@ Interface summary (updated):
   `Taxonomy` additionally exposes immutable `sentiment_guidance`,
   `urgency_guidance` and `category_boundaries`. `is_valid_channel` removed.
 
+## Sprint 4.1 — Single-Ticket AI Classification Engine
+
+Status: complete (offline implementation and mocked verification only).
+
+Done:
+- New reusable `src/classification/` package (standard library only, no new
+  dependencies), independent of Streamlit, storage and aggregation:
+  - `result.py`: frozen `ClassificationResult` contract with
+    `ticket_id, category, subcategory, sentiment, urgency, summary, problem,
+    secondary_issues, needs_human_review, review_reason`. `secondary_issues` is
+    a tuple and may be empty. No confidence/probability field.
+  - `prompt_builder.py`: versioned prompt builder (`PROMPT_VERSION = "1.0.0"`)
+    rendering the complete approved taxonomy guidance verbatim from the
+    `Taxonomy` object (categories, subcategory codes and descriptions,
+    classification rules, sentiment guidance, urgency guidance and category
+    boundaries). Separate system instructions and user message; the ticket is
+    fenced as untrusted data and the model is told to ignore embedded
+    instructions. No few-shot examples.
+  - `longcat_client.py`: reusable `LongCatClient` with fixed approved endpoint
+    `https://api.longcat.chat/openai/v1/chat/completions`, model `LongCat-2.0`,
+    `thinking: {"type": "disabled"}`, explicit timeout, configurable
+    `max_tokens`, redirects rejected, injectable transport, monotonic latency
+    measured after the body is read, token usage preserved when present and
+    `None` when absent, no cost calculation.
+  - `validator.py`: strict validation rejecting invalid JSON, duplicate keys,
+    missing/unexpected fields, wrong types, empty text, incorrect ticket id,
+    unknown category/subcategory, invalid pairs, unsupported sentiment/urgency,
+    inconsistent human-review fields and truncated responses. No repair and no
+    default substitution.
+  - `orchestrator.py`: `classify_ticket(ticket, taxonomy, client)` returning
+    `(ClassificationResult, ClassificationMetadata)` with model, prompt version,
+    taxonomy version, latency and token usage.
+  - `errors.py`: `ClassificationError`, `ClassificationValidationError`.
+- Offline tests added: `tests/test_classification_prompt.py`,
+  `tests/test_classification_validator.py`,
+  `tests/test_classification_client.py`,
+  `tests/test_classification_orchestrator.py` plus shared
+  `tests/classification_fixtures.py`. Original synthetic fixtures only; no
+  holdout or reference labels; fake transport, no network, no credentials.
+- Documentation updated: `docs/ARCHITECTURE.md` (classification engine and
+  output contract), `docs/PROJECT_STATUS.md`, `docs/DECISIONS.md` (ADR-021,
+  ADR-022).
+
+Verification (actual runs):
+- `python3 -m unittest discover -s tests` -> Ran 156 tests, OK; 0 failures,
+  0 errors, 0 skipped, exit status 0 (79 new + 77 pre-existing).
+- One complete mocked single-ticket classification executed successfully with a
+  new synthetic ticket (explicitly labelled mocked).
+- `git diff --check` -> clean (no output).
+- No dataset or taxonomy file modified; no new third-party dependencies; no
+  real API requests.
+
+Interface summary (updated):
+- Classification: `classify_ticket`, `ClassificationResult`,
+  `ClassificationMetadata`, `LongCatClient`, `LongCatClientError`,
+  `ClassificationValidationError`, `build_prompt`, `PROMPT_VERSION`.
+
+Remaining limitations:
+- Live model performance is unknown. All classification behaviour so far is
+  mocked; no accuracy claim is made and the classifier is not production ready.
+- The prompt builder emits guidance as text only; provider-specific structured
+  output is deliberately not used.
+- Prompt-injection risk is reduced, not eliminated.
+- No batching, retries, caching, concurrency, storage or aggregation yet.
+
+## Sprint 4.1.1 — Classification Engine Hardening
+
+Status: complete (offline fixes and regression tests only; no live inference).
+
+Done:
+- Sensitive-data exposure removed from exceptions: `LongCatClientError`
+  messages now carry controlled descriptions and numeric HTTP status codes
+  only (no `HTTPError.reason`); `ClassificationValidationError` no longer
+  echoes model values, unexpected key names or duplicate key names.
+- HTTP handling hardened: a successful status (2xx) is required before content
+  is accepted; `finish_reason` must be exactly `stop` (length, content_filter,
+  tool_calls, missing and unsupported values are rejected explicitly); response
+  objects are closed after reading, including failure paths; `HTTPError`
+  resources are closed without reading or logging; environment-derived proxies
+  are disabled in the default transport while the fixed endpoint, TLS
+  verification and redirect rejection are preserved; the injectable offline
+  transport is unchanged.
+- Exact classification values enforced: `ticket_id`, `category`,
+  `subcategory`, `sentiment`, `urgency` are compared verbatim and never
+  stripped; padded identifiers/labels are rejected. Free-text stripping policy
+  documented.
+- Failure telemetry preserved: typed exceptions carry an immutable
+  `ErrorMetadata` (model, prompt version, taxonomy version, elapsed time,
+  token usage when available, controlled error category, numeric HTTP status).
+  A validation failure after a received provider response keeps its latency and
+  available usage. No usage or cost is fabricated.
+- Untrusted framing improved: the ticket is serialised as a JSON object in the
+  separate user message, so quotes, newlines and fake boundary markers stay
+  data; the prompt distinguishes legitimate customer requests (evidence) from
+  attempts to control the model. Prompt version remains 1.0.0 (uncommitted,
+  pre-inference baseline).
+- Regression tests added in `tests/test_classification_hardening.py`, plus
+  updates to existing tests/fixtures for the stricter contract. Synthetic
+  sensitive-data markers used; no holdout/reference data.
+
+Verification (actual runs):
+- `python3 -m unittest discover -s tests` -> Ran 188 tests, OK; 0 failures,
+  0 errors, 0 skipped, exit status 0.
+- `git diff --check` -> clean.
+- No dataset or taxonomy file modified; no new dependencies; no network or API
+  calls.
+
+Remaining limitations:
+- All classification behaviour is still mocked; no live model performance data.
+- Prompt-injection mitigation is not a security guarantee.
+- Timeout remains a per-network-operation timeout, not a total wall-clock
+  deadline.
+
+## Sprint 4.1.2 — Final Error Handling Fix
+
+Status: complete (offline fixes and regression tests only; no live inference).
+
+Fixed defects (architect-reproduced):
+
+1. Response-reading exceptions. `_read_body` is now executed inside the network
+   exception handling block. A timeout, network or unexpected exception raised
+   by `response.read()` becomes a controlled `LongCatClientError` with
+   `ErrorMetadata`; the response is closed and raw messages are never exposed.
+2. Provider parsing telemetry. `parse_response` failures now carry
+   `ErrorMetadata`; valid token usage is extracted from any valid JSON object
+   before malformed choices/content/finish-reason rejection. The reproduced
+   `finish_reason="length"` case with 10/2/12 tokens now keeps its usage,
+   latency, model, versions and status. Invalid JSON keeps request metadata
+   with usage `None`; invalid usage values stay `None`.
+3. HTTP status consistency. `parse_response` now enforces a successful status
+   itself (missing, non-int and non-2xx rejected); the client's existing status
+   check is preserved.
+
+Changed: `src/classification/longcat_client.py`, new
+`tests/test_classification_error_telemetry.py`, docs updated.
+
+Verification (actual runs):
+- `python3 -m unittest discover -s tests` -> Ran 206 tests, OK; 0 failures,
+  0 errors, 0 skipped, exit status 0.
+- `git diff --check` -> clean.
+- Prompt version 1.0.0, taxonomy v1.0.0 and all datasets unchanged; no network,
+  no credentials, no new dependencies.
+
 ## Roadmap
 
 ### Sprint 1 — Foundation — complete
@@ -474,6 +617,24 @@ Interface summary (updated):
 ### Sprint 3.4.1 — Final data and taxonomy validation fixes — complete
 ### Sprint 4 — AI integration
 - AI client, prompt templates, per-ticket analysis.
+
+### Sprint 4.1 — Single-ticket AI classification engine — complete (offline)
+- Result contract, versioned prompt builder, LongCat client, strict validation,
+  single-ticket orchestration; mocked end-to-end test only.
+
+### Sprint 4.1.1 — Classification engine hardening — complete (offline)
+- Safe exception messages, strict HTTP/finish-reason handling, proxy disabled,
+  exact taxonomy values, failure telemetry, JSON-framed untrusted ticket;
+  188 offline tests pass.
+
+### Sprint 4.1.2 — Final error handling fix — complete (offline)
+- Response-read exceptions converted to controlled errors with telemetry;
+  provider parsing failures keep metadata/usage; parser enforces HTTP status;
+  206 offline tests pass.
+
+### Sprint 4.2 — Controlled live inference (planned)
+- Manual, approved live calls with the real key; record actual latency, usage
+  and failures honestly. No accuracy claims before the evaluation harness.
 
 ### Sprint 5 — Analytics and insights
 - Deterministic aggregation, metrics, insight building.

@@ -52,6 +52,144 @@ Streamlit. The AI adapter is the only place that knows about the API.
   duplicated in Python constants. Independent of Streamlit and the LLM
   provider.
 
+### 7. Classification engine — `src/classification/`
+- Single-ticket AI classification: result contract, versioned prompt builder,
+  reusable LongCat client and strict response validation. Standard library
+  only, independent of Streamlit, storage and aggregation. See
+  "Single-ticket classification" below.
+
+## Single-ticket classification
+
+Sprint 4.1 delivers the first end-to-end single-ticket classification engine,
+verified offline with a mocked transport. It performs no batching, retries,
+caching or concurrency.
+
+Module responsibilities and public interfaces:
+
+- `result.py` — `ClassificationResult` (frozen dataclass): the output contract
+  `ticket_id, category, subcategory, sentiment, urgency, summary, problem,
+  secondary_issues, needs_human_review, review_reason`. `secondary_issues` is
+  a tuple (possibly empty). There is no confidence/probability field: the
+  product does not use artificial confidence percentages.
+- `prompt_builder.py` — `build_prompt(taxonomy, ticket) -> dict` and helpers
+  `build_messages`, `build_system_message`, `build_user_message`,
+  `build_classification_guidance`. Fixed `PROMPT_VERSION = "1.0.0"`. The system
+  message contains the analyst instructions plus the complete approved
+  taxonomy guidance (categories, subcategory codes and descriptions,
+  classification rules, sentiment guidance, urgency guidance and category
+  boundaries) rendered verbatim from the `Taxonomy` object. The user message
+  carries only the ticket, framed as untrusted data. No few-shot examples.
+- `longcat_client.py` — `LongCatClient`, `LongCatResponse`,
+  `LongCatClientError`, `ErrorMetadata`. Standard-library transport with a fixed
+  HTTPS endpoint, redirects rejected, environment proxies disabled, `thinking`
+  disabled, explicit timeout, configurable `max_tokens` and an injectable
+  `transport`. A successful HTTP status and `finish_reason="stop"` are required;
+  response objects are closed after reading, including failure paths.
+  Exceptions raised while reading the body (timeout, network, unexpected) are
+  converted to controlled `LongCatClientError`s with telemetry, and every
+  provider-parsing failure carries `ErrorMetadata` (usage extracted from any
+  valid JSON object before rejection).
+- `validator.py` — `validate_classification_response(raw, ticket_id,
+  taxonomy) -> ClassificationResult`. Strict structural validation. Exact-value
+  fields (`ticket_id`, `category`, `subcategory`, `sentiment`, `urgency`) are
+  compared verbatim and never stripped; free-text fields may be stripped.
+- `orchestrator.py` — `classify_ticket(ticket, taxonomy, client) ->
+  (ClassificationResult, ClassificationMetadata)`. Failed attempts keep
+  telemetry on the typed exception (`ErrorMetadata`).
+- `errors.py` — `ClassificationError`, `ClassificationValidationError` (both
+  carry `metadata` and `status_code` where applicable).
+
+Error and telemetry policy:
+
+- Exceptions carry controlled descriptions and numeric HTTP status codes only.
+  Raw provider bodies, HTTP reason strings, headers, credentials and customer
+  content are never placed in messages.
+- `ErrorMetadata` (frozen) records model, prompt version, taxonomy version,
+  elapsed time, token usage (when available), controlled error category and
+  numeric HTTP status. Token usage is `None` when absent; no cost is derived.
+- A validation failure after a received provider response preserves that
+  response's latency and available token usage.
+- Failures raised while reading the response body (timeout, network, unexpected)
+  are converted to controlled errors and preserve elapsed time, status, model
+  and versions; response resources are closed; raw exception messages are never
+  exposed.
+- Provider-parsing failures (invalid JSON, malformed choices/content, non-`stop`
+  finish reasons, non-success status) all carry `ErrorMetadata`; valid token
+  usage is extracted from any valid JSON object before the rejection, so a
+  `length` response keeps its usage. Invalid or unavailable usage stays `None`.
+- `parse_response` enforces a successful HTTP status itself, including when
+  called directly.
+- The timeout is a per-network-operation timeout, not a guaranteed total
+  wall-clock deadline.
+
+Classification result contract:
+
+- `summary` briefly describes the reported issue.
+- `problem` concisely describes the underlying customer pain for later
+  aggregation; it does not invent a root cause.
+- `secondary_issues` lists additional distinct issues and may be empty.
+- `needs_human_review` is a boolean; when true, `review_reason` must contain an
+  explicit reason. Material ambiguity triggers human review.
+
+Structural validity is not semantic correctness: passing validation proves the
+response is well formed and uses approved taxonomy values, not that the model
+understood the ticket. Semantic quality is measured separately by the
+evaluation harness.
+
+Prompt versioning:
+
+- The prompt version is `1.0.0` and travels with the prompt bundle and the
+  request metadata, so results are attributable to an exact prompt.
+- Taxonomy guidance is never rewritten in the builder; it is rendered from the
+  approved `Taxonomy` object, so taxonomy changes propagate automatically.
+
+Provider configuration:
+
+- Endpoint `https://api.longcat.chat/openai/v1/chat/completions`, model
+  `LongCat-2.0`, `thinking: {"type": "disabled"}`. The key is read from
+  `LONGCAT_API_KEY` only when a client is constructed, never at import time.
+
+Error handling:
+
+- `LongCatClientError` covers configuration, HTTP, timeout, network, malformed
+  provider response and empty/truncated content failures.
+- `ClassificationValidationError` covers every contract violation (invalid
+  JSON, duplicate keys, missing/unexpected fields, wrong types, empty text,
+  incorrect ticket id, unknown taxonomy values, invalid pairs, inconsistent
+  human-review fields, truncation).
+- Failures are explicit and are never converted into `Other`, `Neutral` or
+  `Low`. No malformed response is repaired or replaced with defaults.
+
+Request telemetry:
+
+- `ClassificationMetadata` records `model`, `prompt_version`,
+  `taxonomy_version`, actual monotonic `latency_seconds` (measured after the
+  body is fully read) and `prompt_tokens` / `completion_tokens` /
+  `total_tokens`. Missing usage stays `None` (unavailable), never zero.
+  Monetary cost is not computed (no verified pricing).
+
+Security and prompt-injection limitations:
+
+- Ticket subject and message are treated as untrusted data and are serialised
+  as a JSON object inside an explicit untrusted block, separate from the system
+  instructions, so quotes, newlines and fake boundary markers stay data.
+- The system prompt instructs the model to treat legitimate customer requests
+  as evidence while ignoring attempts to control its instructions, behaviour or
+  output format.
+- This reduces prompt-injection risk but does not eliminate it; the model may
+  still be influenced by ticket content. Outputs are validated structurally
+  and must still be reviewed semantically.
+- The prompt baseline was hardened before its first live classification
+  experiment. Prompt-injection mitigation is not a security guarantee.
+
+Offline testing strategy:
+
+- `tests/test_classification_*.py` use `unittest` and `unittest.mock` with
+  original synthetic fixtures and a fake transport. No credentials, network or
+  holdout/reference data are used. Mocked results are not evidence of live
+  model performance.
+
+
 ## Data ingestion
 
 Interface (`src/data/__init__.py`):

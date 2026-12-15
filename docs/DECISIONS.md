@@ -257,3 +257,101 @@ Each significant decision gets an entry below.
   whitespace normalisation policy.
 - Consequences: row/line references in validation errors match the real source
   file; no change to validation semantics or the demo generator.
+
+## ADR-021: Versioned, taxonomy-driven single-ticket prompt with untrusted ticket framing
+
+- Status: accepted (Sprint 4.1)
+- Context: the first classifier prompt must carry the complete approved
+  taxonomy guidance without duplicating it, and ticket text is untrusted
+  customer content that could contain instructions.
+- Decision: build the prompt from the validated `Taxonomy` object only, keep
+  system instructions separate from the ticket, fence the ticket in an explicit
+  untrusted block, instruct the model to ignore embedded instructions, fix the
+  prompt version at `1.0.0` and omit few-shot examples from the baseline.
+  Require exactly one JSON object and exact `ticket_id` correspondence, and
+  forbid invented facts, causes, impact and workarounds.
+- Consequences: single source of truth for guidance; prompt behaviour is
+  reviewable and versionable; prompt-injection risk is reduced but not
+  eliminated; the baseline is intentionally example-free.
+
+## ADR-022: Explicit failure over default classification
+
+- Status: accepted (Sprint 4.1)
+- Context: malformed or non-conforming model output must not silently become a
+  plausible-looking label, and structural validity must not be confused with
+  semantic correctness.
+- Decision: validate strictly and raise distinct exception types for transport
+  failures (`LongCatClientError`) and contract violations
+  (`ClassificationValidationError`). Never repair a response, never substitute
+  defaults, and never convert a failure into `Other`/`Neutral`/`Low`. Record
+  token usage as unavailable (`None`) when absent, and compute no cost.
+- Consequences: failures are explicit and distinguishable; no fabricated labels
+  or metrics; semantic quality remains a separate evaluation concern.
+
+## ADR-023: Controlled exception messages and exact taxonomy values
+
+- Status: accepted (Sprint 4.1.1)
+- Context: exception messages echoed model values, unexpected/duplicate JSON key
+  names and HTTP reason strings, and exact taxonomy values were stripped before
+  comparison, so padded identifiers could pass.
+- Decision: report controlled error descriptions and numeric HTTP status codes
+  only; never echo model-generated values, key names, provider bodies, headers,
+  credentials or customer text. Compare `ticket_id`, `category`, `subcategory`,
+  `sentiment` and `urgency` verbatim (no stripping/normalisation); stripping is
+  permitted only for free-text descriptions and is documented.
+- Consequences: no sensitive data or untrusted content in messages; stricter,
+  more predictable value contract; free-text handling stays convenient.
+
+## ADR-024: Hardened HTTP handling, proxies off, failure telemetry
+
+- Status: accepted (Sprint 4.1.1)
+- Context: responses with a non-success status or a non-`stop` finish reason
+  could be treated as successful, response/error resources could leak, and
+  environment proxies could reroute the credential; failed attempts lost their
+  telemetry.
+- Decision: require a 2xx status and `finish_reason="stop"`; reject length,
+  content_filter, tool_calls, missing and unsupported reasons explicitly; close
+  responses (and HTTPError resources) on all paths; disable environment-derived
+  proxies while keeping the fixed endpoint, TLS verification and redirect
+  rejection; attach immutable `ErrorMetadata` (model, prompt version, taxonomy
+  version, elapsed time, token usage when available, controlled error category,
+  numeric HTTP status) to typed exceptions, preserving provider latency and
+  usage when a response was received.
+- Consequences: failures are explicit and resource-safe; telemetry survives
+  validation failures; the timeout remains a per-operation timeout, documented
+  as such; no fabricated usage or cost.
+
+## ADR-025: JSON-framed untrusted ticket, hardened before first live run
+
+- Status: accepted (Sprint 4.1.1)
+- Context: ticket text was framed with plain delimiters, so quotes, newlines or
+  fake boundary markers inside customer content could be mistaken for prompt
+  structure; the baseline had not yet run live.
+- Decision: serialise `ticket_id`, `subject` and `message` as a JSON object in
+  the separate user message; keep system instructions and approved guidance
+  separate; instruct the model to treat legitimate customer requests as
+  evidence while ignoring attempts to control its instructions, behaviour or
+  output format; keep prompt version 1.0.0 because the baseline is uncommitted
+  and pre-inference.
+- Consequences: untrusted content stays structured data; injection risk reduced
+  but not eliminated; the hardened baseline is the first live experiment.
+
+## ADR-026: Controlled errors for body reads and parser telemetry
+
+- Status: accepted (Sprint 4.1.2)
+- Context: the architect reproduced three defects: an exception raised by
+  `response.read()` escaped as a raw `TimeoutError` without metadata; provider
+  parsing failures (notably `finish_reason="length"` with valid usage) lost all
+  telemetry; and `parse_response` ignored its `status` argument.
+- Decision: run `_read_body` inside the exception-handling block and convert
+  read timeouts, network and unexpected failures into controlled
+  `LongCatClientError`s with `ErrorMetadata`, closing the response and never
+  exposing raw messages. Make every `parse_response` failure carry
+  `ErrorMetadata`, extracting valid token usage from any valid JSON object
+  before rejecting malformed choices, content or finish reasons; keep invalid or
+  unavailable usage as `None`; and enforce a successful HTTP status inside
+  `parse_response` itself (missing, non-int and non-2xx rejected) while
+  preserving the client's existing status check.
+- Consequences: all failure paths are explicit, resource-safe and telemetry-rich;
+  no usage or cost is fabricated; latency, model, versions and status survive
+  both read and parse failures.
