@@ -58,6 +58,22 @@ Streamlit. The AI adapter is the only place that knows about the API.
   only, independent of Streamlit, storage and aggregation. See
   "Single-ticket classification" below.
 
+### 8. Evaluation harness — `src/evaluation/`
+- Reusable, deterministic, offline evaluation of saved classification
+  predictions. Standard library only, independent of the LongCat client and
+  the network. See "Evaluation harness" below.
+- `metrics.py` — pure metric functions: accuracy, per-class precision/recall/F1,
+  Macro F1 (union and reference-supported), confusion matrices, nearest-rank
+  percentiles and latency/token statistics.
+- `loader.py` — reference-label CSV reading and prediction-bundle loading with
+  SHA-256 helpers, safe output-path validation and required experiment
+  configuration validation.
+- `integrity.py` — evidence integrity verification (hashes, ID alignment,
+  configuration consistency, explicit `mocked=false`, single-ticket batch).
+- `evaluator.py` — `evaluate_predictions`, `evaluate_files`,
+  `format_terminal_summary`, `write_report`, telemetry validators.
+- CLI: `scripts/evaluate_predictions.py`.
+
 ## Single-ticket classification
 
 Sprint 4.1 delivers the first end-to-end single-ticket classification engine,
@@ -135,6 +151,67 @@ Structural validity is not semantic correctness: passing validation proves the
 response is well formed and uses approved taxonomy values, not that the model
 understood the ticket. Semantic quality is measured separately by the
 evaluation harness.
+
+## Evaluation harness
+
+Sprint 4.3 delivers a reusable, deterministic, offline evaluation harness.
+It compares saved prediction bundles with reference labels and produces a
+machine-readable JSON report plus a terminal summary. It is pure and
+independent of the LongCat client: it never makes a network request, reads no
+credentials and imports the validator/taxonomy only to judge structural
+validity.
+
+Policy:
+
+- Accuracy is always `correct / total_expected`. Missing and invalid
+  predictions count as incorrect and are never removed from a denominator;
+  they appear as visible `<missing>` / `<failed>` confusion-matrix columns.
+- Duplicate ticket IDs, unexpected ticket IDs and inconsistent experiment
+  configurations are rejected explicitly.
+- Missing telemetry stays missing: absent latency or token values are excluded
+  from statistics and reported through metadata coverage, never converted to
+  zero. Invalid telemetry is excluded from statistics and valid coverage and is
+  distinguished from absent values. Reports are serialized with
+  `allow_nan=False`.
+- Monetary cost is never computed; the report records it as `unknown` with a
+  reason.
+- The output path is validated before writing and rejected when it references
+  any input file (including relative paths, symlinks and hard links).
+- The current evidence format supports single-ticket requests only;
+  `batch_size` greater than 1 is rejected because request-level telemetry is
+  not yet supported. Batch telemetry will require request-level accounting in
+  Sprint 4.4.
+- Reference labels are validated against the approved taxonomy; empty or
+  whitespace-only IDs/fields are rejected; real evidence records must
+  explicitly declare `mocked=false`; required configuration fields must be
+  present and valid.
+
+Metrics: per-field accuracy, overall label accuracy, exact match, per-class
+precision/recall/F1/support, Macro F1 over the reference/predicted union and
+over reference-supported classes, mean task Macro F1, confusion matrices,
+human review count/rate, latency (sum, mean, median, min, max, nearest-rank
+P95), token statistics and metadata coverage.
+
+Evidence integrity is verified before evaluation: the predictions file
+SHA-256 against the frozen baseline hash, exact ticket-ID alignment with the
+reference labels, consistent model/prompt/taxonomy/commit/batch-size/max_tokens,
+and dataset, reference-label, taxonomy and source-client hashes against the
+bundle manifest and the files on disk. Any violation fails explicitly.
+
+CLI:
+
+    python3 scripts/evaluate_predictions.py \
+        --predictions evals/results/dev_baseline_v1_0_0_predictions.json \
+        --reference evals/dev_labels.csv \
+        --taxonomy configs/taxonomy.json \
+        --dataset evals/dev_tickets.csv \
+        --client src/classification/longcat_client.py \
+        --output evals/results/dev_baseline_v1_0_0_metrics.json \
+        --verify-integrity \
+        --expected-ticket-count 30
+
+The full methodology, reproduced baseline metrics, semantic review and
+limitations are in `docs/EVALUATION.md`.
 
 Prompt versioning:
 

@@ -355,3 +355,78 @@ Each significant decision gets an entry below.
 - Consequences: all failure paths are explicit, resource-safe and telemetry-rich;
   no usage or cost is fabricated; latency, model, versions and status survive
   both read and parse failures.
+
+## ADR-027: Offline, deterministic, provider-independent evaluation harness
+
+- Status: accepted (Sprint 4.3)
+- Context: the first real development baseline had to be evaluated reproducibly
+  and independently of the LongCat client, and the frozen evidence had to be
+  protected from silent modification.
+- Decision: add `src/evaluation/` (standard library only) with pure metric
+  functions, reference/bundle loaders, evidence-integrity verification and an
+  evaluator that imports the validator/taxonomy only for structural validity.
+  Accuracy denominators always use total expected tickets; missing and invalid
+  predictions count as incorrect and stay visible as `<missing>`/`<failed>`
+  confusion-matrix columns. Missing telemetry stays missing and is never
+  converted to zero. Monetary cost is never computed. Duplicate IDs,
+  unexpected IDs and inconsistent experiment configurations are rejected.
+  The frozen baseline predictions hash is recorded as an integrity constant.
+- Consequences: reproducible, auditable evaluation independent of the network
+  and credentials; the baseline is reproduced exactly from saved evidence;
+  the harness is reusable for the future batch-size experiment and holdout.
+
+## ADR-028: Missing and invalid predictions count as incorrect
+
+- Status: accepted (Sprint 4.3)
+- Context: a ticket can be absent from the prediction bundle or fail validation,
+  and silently dropping it would inflate quality metrics.
+- Decision: missing predictions count as incorrect in every quality metric and
+  are reported separately; failed predictions are counted as incorrect and
+  shown as `<failed>` columns. Structural validity uses records present as its
+  denominator, while quality metrics use total expected tickets.
+- Consequences: honest, conservative quality reporting; the gap between
+  structural validity and accuracy is visible rather than hidden.
+
+## ADR-029: Semantic review recorded as subjective, not ground truth
+
+- Status: accepted (Sprint 4.3)
+- Context: a ChatGPT-assisted semantic review of the development predictions
+  was performed retrospectively, and it must not be confused with the
+  deterministic classification metrics.
+- Decision: document the rubric, results (Pass 18 / Minor 12 / Major 0) and
+  findings in `docs/EVALUATION.md`; state explicitly that the rubric was
+  defined retrospectively, is not independently validated human ground truth,
+  and that human review accuracy cannot be established because corresponding
+  reference annotations do not exist.
+- Consequences: the semantic review is clearly separated from deterministically
+  calculated metrics, real API telemetry and future improvement hypotheses.
+
+## ADR-030: Evaluation harness hardening before commit
+
+- Status: accepted (Sprint 4.3.1)
+- Context: architect review identified six hardening gaps in the first
+  evaluator: unsafe output paths could overwrite inputs, telemetry validation
+  was too loose, batch sizes were not rejected, reference/input validation was
+  incomplete, confusion matrices could drop entries through zip truncation, and
+  reports could theoretically contain NaN/Infinity.
+- Decision:
+  - Validate the CLI output path against every input (relative paths, symlinks
+    and hard links) and reject unsafe paths before writing.
+  - Accept latency only as a finite nonnegative number and token counts only
+    as nonnegative integers, excluding booleans; invalid telemetry is excluded
+    from statistics and from valid coverage and is distinguished from absent
+    values. Serialize reports with `allow_nan=False`.
+  - Reject `batch_size` greater than 1 explicitly: the current evidence format
+    is single-ticket only and request-level telemetry is not yet supported.
+    Batch telemetry will require request-level accounting in Sprint 4.4.
+  - Validate reference IDs/fields (reject empty and whitespace-only), validate
+    reference labels and category/subcategory pairs against the taxonomy, reject
+    empty reference mappings, require explicit `mocked=false`, and require
+    valid required experiment configuration fields rather than accepting
+    consistently absent values.
+  - Normalize `None` predictions to the missing sentinel, reject mismatched
+    sequence lengths, and ensure every expected ticket contributes exactly one
+    confusion-matrix entry per field. Macro F1 definitions are unchanged.
+- Consequences: the frozen baseline is protected from accidental overwrite;
+  invalid telemetry cannot inflate metrics; the baseline reproduction is
+  unchanged; batch experiments remain explicitly out of scope until Sprint 4.4.

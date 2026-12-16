@@ -19,8 +19,32 @@ Operations Managers and Support Managers.
 
 ## Project status
 
-Sprint 1 — project foundation. The repository structure and initial
-documentation are in place. The application itself is not implemented yet.
+Sprint 4.3 — evaluation harness and development baseline documentation. The
+repository structure and documentation are in place; the single-ticket
+classification engine is implemented and the development baseline is evaluated
+offline. The application itself (Streamlit UI, storage, analytics) is not
+implemented yet.
+
+## Testing and evaluation
+
+- Run the offline tests (standard library only):
+
+      python3 -m unittest discover -s tests
+
+- Reproduce the development baseline evaluation offline (no network, no
+  credentials):
+
+      python3 scripts/evaluate_predictions.py \
+          --predictions evals/results/dev_baseline_v1_0_0_predictions.json \
+          --reference evals/dev_labels.csv \
+          --taxonomy configs/taxonomy.json \
+          --dataset evals/dev_tickets.csv \
+          --client src/classification/longcat_client.py \
+          --output evals/results/dev_baseline_v1_0_0_metrics.json \
+          --verify-integrity \
+          --expected-ticket-count 30
+
+  See `docs/EVALUATION.md` for the methodology, metrics and limitations.
 
 ## Security rules
 

@@ -1,6 +1,6 @@
 # Project Status
 
-Last updated: Sprint 4.1 — Single-ticket AI classification engine (offline).
+Last updated: Sprint 4.3 — Evaluation harness and development baseline documentation (offline).
 
 ## Sprint 1 — Project Foundation
 
@@ -603,6 +603,124 @@ Verification (actual runs):
 - Prompt version 1.0.0, taxonomy v1.0.0 and all datasets unchanged; no network,
   no credentials, no new dependencies.
 
+## Sprint 4.3 — Evaluation Harness and Baseline Documentation
+
+Status: complete (offline evaluation and documentation only; no network, no
+new real LLM requests, no holdout access).
+
+Context: the Product Owner completed the real development experiment (30
+tickets classified through real API requests, outside the Hermes sandbox) and
+saved the evidence at `evals/results/dev_baseline_v1_0_0_predictions.json`
+(SHA-256 `b73f7c3d0d2883a91b7b745986d9a5b8b876716ade680ac716ec18bf9586909e`).
+The evidence is immutable and was not modified, regenerated or deleted.
+
+Done:
+- Evidence integrity verified: baseline SHA-256, 30 unique ticket IDs, exact
+  alignment with `evals/dev_labels.csv`, consistent model/prompt/taxonomy/
+  commit/batch-size/max_tokens, dataset/reference/taxonomy/client hashes against
+  the bundle manifest, no mocked records. Integrity violations fail explicitly.
+- New reusable, deterministic, offline evaluation harness `src/evaluation/`
+  (standard library only): `metrics.py`, `loader.py`, `integrity.py`,
+  `evaluator.py`. Independent of the LongCat client; no network, no
+  credentials.
+- CLI `scripts/evaluate_predictions.py` producing a machine-readable JSON report
+  and a terminal summary, with optional `--verify-integrity`.
+- Policy implemented: missing/invalid predictions count as incorrect and stay
+  in denominators; missing telemetry stays missing; monetary cost stays
+  unknown; duplicate/unexpected IDs and inconsistent configurations rejected.
+- Reproduced the baseline offline into
+  `evals/results/dev_baseline_v1_0_0_metrics.json`.
+- Documented the ChatGPT-assisted semantic review (Pass 18/30, Minor 12/30,
+  Major 0/30) with its limitations; clearly separated deterministic metrics,
+  real API telemetry, subjective semantic review and future hypotheses.
+- Documentation updated: `docs/EVALUATION.md` (harness, metrics, integrity,
+  results, semantic review, limitations, next experiment), `docs/ARCHITECTURE.md`
+  (evaluation harness), `docs/DECISIONS.md` (ADR-027, ADR-028, ADR-029),
+  `docs/PROJECT_STATUS.md`.
+
+Actual reproduced baseline metrics:
+- Tickets 30; successful 30; structural validity 100%.
+- Accuracy: category 30/30; subcategory 30/30; sentiment 28/30; urgency 30/30.
+- Overall label accuracy 118/120 = 98.3333%; exact match 28/30 = 93.3333%.
+- Macro F1: category 1.0; subcategory 1.0; sentiment 0.9416667; urgency 1.0;
+  mean of four task-level Macro F1 = 0.9854167.
+- Human review flags 0. Mismatches: D0007 and D0017 sentiment
+  (expected Neutral, predicted Negative).
+- Tokens: input 90094; output 2879; total 92973; mean total 3099.1 per ticket.
+- Latency: total 124.5271 s; mean 4.1509 s; median 3.8646 s; P95 5.6550 s;
+  min 3.1738 s; max 7.9605 s.
+
+Verification (actual runs):
+- `python3 scripts/evaluate_predictions.py ... --verify-integrity` → integrity
+  verified, report written, exit 0.
+- `python3 -m unittest discover -s tests` → Ran 252 tests, OK; 0 failures,
+  0 errors, 0 skipped (46 new + 206 pre-existing).
+- `git diff --check` → clean.
+- Baseline evidence SHA-256 unchanged
+  (`b73f7c3d0d2883a91b7b745986d9a5b8b876716ade680ac716ec18bf9586909e`); no
+  dataset, taxonomy or prompt change; no holdout access; no new dependencies.
+
+Remaining limitations:
+- Development baseline is synthetic, AI-annotated and adjudicated; not
+  independent generalization evidence.
+- 30 of 41 subcategories represented, one example each; small sample.
+- Monetary API cost unknown (no verified pricing).
+- Holdout remains unused for inference and configuration selection.
+
+Next planned experiment:
+- Compare batch sizes 1, 5, 10 and 20 on the development dataset, measuring
+  quality, token usage and latency. Batch processing and caching are not
+  implemented yet. Batch telemetry will require request-level accounting in
+  Sprint 4.4; the current evaluator accepts `batch_size` 1 only.
+
+## Sprint 4.3.1 — Evaluation Harness Hardening
+
+Status: complete (offline fixes and regression tests only; no network, no new
+real LLM requests, no holdout access).
+
+Done (targeted architect fixes):
+- Output path protection: the CLI validates the report output path against every
+  input (relative paths, symlinks, hard links) and rejects unsafe paths before
+  writing. The original baseline predictions JSON cannot be overwritten.
+- Telemetry validation: latency accepted only as a finite nonnegative number and
+  token counts only as nonnegative integers, excluding booleans. Invalid values
+  are excluded from statistics and from valid metadata coverage and are
+  distinguished from absent values. Reports are serialized with `allow_nan=False`
+  so they cannot contain NaN or Infinity.
+- Batch accounting: `batch_size` greater than 1 is rejected explicitly with a
+  clear error explaining that request-level telemetry is not yet supported. No
+  batching implemented.
+- Reference/input validation: empty and whitespace-only reference IDs/fields are
+  rejected; reference labels and category/subcategory pairs are validated against
+  the approved taxonomy; empty reference mappings are rejected; real evidence
+  records must explicitly declare `mocked=false`; required experiment
+  configuration fields must be present and valid (consistently absent values are
+  not accepted); malformed records raise controlled `EvaluationDataError`s.
+- Confusion matrix completeness: `None` predictions are normalized to the
+  missing sentinel; every expected ticket contributes exactly one entry per
+  field; mismatched sequence lengths are rejected instead of truncated through
+  zip. Macro F1 definitions unchanged.
+
+Verification (actual runs):
+- `python3 -m unittest discover -s tests` → Ran 283 tests, OK; 0 failures,
+  0 errors, 0 skipped (31 new + 206 pre-existing; 77 evaluation tests total).
+- CLI reproduction with `--verify-integrity` → integrity verified, report
+  written, exit 0.
+- CLI rejects `--output` equal to the predictions file and to the reference
+  labels file with exit 2 and a controlled message.
+- `python3 -m py_compile ...` → SYNTAX_OK; `git diff --check` → clean.
+- Baseline evidence SHA-256 unchanged
+  (`b73f7c3d0d2883a91b7b745986d9a5b8b876716ade680ac716ec18bf9586909e`); all
+  previously reported classification and telemetry values unchanged.
+
+Remaining limitations:
+- Development baseline is synthetic, AI-annotated and adjudicated; not
+  independent generalization evidence.
+- 30 of 41 subcategories represented, one example each; small sample.
+- Monetary API cost unknown (no verified pricing).
+- Holdout remains unused for inference and configuration selection.
+- Batch telemetry will require request-level accounting in Sprint 4.4.
+
 ## Roadmap
 
 ### Sprint 1 — Foundation — complete
@@ -632,6 +750,16 @@ Verification (actual runs):
   provider parsing failures keep metadata/usage; parser enforces HTTP status;
   206 offline tests pass.
 
+### Sprint 4.3 — Evaluation harness and baseline documentation — complete (offline)
+- Reusable deterministic offline evaluator, evidence integrity verification,
+  CLI, machine-readable report, semantic review documentation and docs;
+  252 offline tests pass. Development baseline reproduced from saved evidence.
+
+### Sprint 4.3.1 — Evaluation harness hardening — complete (offline)
+- Output path protection, strict telemetry validation, batch-size rejection,
+  strengthened reference/input validation and confusion-matrix completeness;
+  283 offline tests pass. Baseline metrics and evidence hash unchanged.
+
 ### Sprint 4.2 — Controlled live inference (planned)
 - Manual, approved live calls with the real key; record actual latency, usage
   and failures honestly. No accuracy claims before the evaluation harness.
@@ -658,3 +786,7 @@ Verification (actual runs):
   performed by the application or tests.
 - `scripts/__pycache__/` remains from an earlier syntax check (cleanup was
   denied); it is ignored by `.gitignore` and harmless.
+- The development baseline was produced by the Product Owner outside this
+  sandbox; its evidence is frozen and evaluated offline only.
+- Monetary API cost remains unknown because no verified pricing data exists.
+- The holdout remains unused for inference and configuration selection.
