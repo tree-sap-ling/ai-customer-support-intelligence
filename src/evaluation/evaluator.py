@@ -1,27 +1,31 @@
 """Offline, deterministic evaluation of saved classification predictions.
 
-The evaluator compares a saved prediction bundle with reference labels and
-produces a machine-readable report plus a concise terminal summary. It is
-pure, deterministic and independent of the LongCat client: it never makes a
-network request, never reads credentials and never imports the provider
-transport.
+The evaluator compares saved predictions with reference labels and produces a
+machine-readable report plus a concise terminal summary. It is pure,
+deterministic and independent of the LongCat client.
+
+Two evidence formats are supported:
+
+* **legacy** (schema ``1.0.0``) — the frozen single-ticket development
+  baseline. Read without migration or modification.
+* **request** (schema ``1.1.0``) — ticket-level predictions plus request-level
+  telemetry.
 
 Policy:
 
 - Missing and invalid predictions count as incorrect in every quality metric
   and are never removed from a denominator.
-- Duplicate ticket IDs, unexpected ticket IDs and inconsistent experiment
-  configurations are rejected explicitly.
-- The current evidence format supports single-ticket requests only; batch
-  sizes greater than 1 are rejected because request-level telemetry is not yet
-  supported.
+- Duplicate ticket IDs, duplicate request IDs, invalid prediction-to-request
+  links and inconsistent request configuration are rejected explicitly.
+- Request telemetry is counted exactly once per request. Tokens and latency are
+  never duplicated across ticket records.
 - Missing telemetry stays missing: it is excluded from latency/token
-  statistics and reported through metadata coverage, never converted to zero.
-  Invalid telemetry (non-finite, negative or wrongly typed values) is excluded
-  from statistics and from valid coverage, and is distinguished from absent
-  values.
-- Monetary cost is never computed; it stays unknown unless verified pricing
-  data exists.
+  statistics and reported through coverage, never converted to zero. Invalid
+  telemetry (non-finite, negative or wrongly typed) is excluded from
+  statistics and from valid coverage, and distinguished from absent values.
+- Incomplete token coverage is never treated as complete experiment cost. A
+  reported total is the sum over measured requests only, and monetary cost is
+  always unknown.
 """
 
 from __future__ import annotations
@@ -43,6 +47,7 @@ from .loader import (
     read_prediction_bundle,
     read_reference_labels,
     validate_record_configuration,
+    validate_reference_mapping,
 )
 from .metrics import (
     FAILED_LABEL,
@@ -51,11 +56,27 @@ from .metrics import (
     latency_statistics,
     token_statistics,
 )
+from .request_format import (
+    detect_format,
+    request_ticket_ids,
+    validate_request_bundle,
+    validate_request_reality,
+    validate_request_record,
+    validate_ticket_links,
+)
+from .request_metrics import (
+    amortized_latency_per_ticket,
+    critical_urgency_recall,
+    coverage,
+    request_latency_statistics,
+    request_token_totals,
+    tokens_per_ticket,
+)
 
-REPORT_SCHEMA_VERSION = "1.0.0"
+REPORT_SCHEMA_VERSION = "1.1.0"
 
-# Metadata fields whose presence is reported through metadata coverage.
-METADATA_FIELDS = (
+# Legacy (ticket-level) metadata fields reported through metadata coverage.
+LEGACY_METADATA_FIELDS = (
     "model",
     "prompt_version",
     "taxonomy_version",
@@ -64,6 +85,16 @@ METADATA_FIELDS = (
     "completion_tokens",
     "total_tokens",
 )
+
+# Request-level telemetry fields reported through coverage.
+REQUEST_TELEMETRY_FIELDS = (
+    "latency_seconds",
+    "prompt_tokens",
+    "completion_tokens",
+    "total_tokens",
+)
+
+CRITICAL_URGENCY_LABEL = "Critical"
 
 
 def _structural_validity(result: dict, ticket_id: str, taxonomy: Taxonomy) -> bool:
@@ -107,14 +138,28 @@ def evaluate_predictions(
 ) -> dict:
     """Evaluate a prediction bundle against reference labels.
 
-    ``bundle`` is the decoded prediction bundle. ``reference`` maps ticket ID
-    to its reference classification fields. ``taxonomy`` is the approved
-    taxonomy used to judge structural validity.
+    ``bundle`` is the decoded prediction bundle (legacy or request format).
+    ``reference`` maps ticket ID to its reference classification fields.
+    ``taxonomy`` is the approved taxonomy used to judge structural validity.
 
     Raises :class:`EvaluationDataError` for duplicate IDs, unexpected IDs,
-    inconsistent experiment configuration, unsupported batch sizes, or
-    malformed records.
+    invalid prediction-to-request links, inconsistent configuration,
+    unsupported formats or malformed records.
     """
+    fmt = detect_format(bundle)
+    validate_reference_mapping(reference, taxonomy)
+    if fmt == "legacy":
+        return _evaluate_legacy(bundle, reference, taxonomy)
+    return _evaluate_request(bundle, reference, taxonomy)
+
+
+# --- legacy (single-ticket) evaluation -------------------------------------
+
+def _evaluate_legacy(
+    bundle: dict,
+    reference: Dict[str, dict],
+    taxonomy: Taxonomy,
+) -> dict:
     records = bundle.get("records")
     if not isinstance(records, list):
         raise EvaluationDataError("'records' must be a list")
@@ -137,8 +182,6 @@ def evaluate_predictions(
             f"prediction bundle contains unexpected ticket ID(s): "
             f"{', '.join(unexpected[:5])}"
         )
-    # Missing predictions are a normal, reportable outcome, not a hard error:
-    # they count as incorrect in every quality metric.
 
     baseline = records[0] if records else None
     if baseline is not None:
@@ -150,10 +193,47 @@ def evaluate_predictions(
                         f"differs between records"
                     )
 
-    expected_ids = sorted(reference_ids)
-    present_ids = [ticket_id for ticket_id in expected_ids if ticket_id in by_id]
+    quality, mismatches, counts, review_flags = _ticket_quality(by_id, reference, taxonomy)
+    latency, tokens, metadata_coverage = _legacy_telemetry(by_id, reference, counts)
 
-    # --- per-ticket classification values and validity ----------------------
+    total_expected = len(reference_ids)
+    report = {
+        "schema_version": REPORT_SCHEMA_VERSION,
+        "evidence_format": "legacy_single_ticket",
+        "experiment": bundle.get("experiment"),
+        "git_commit": bundle.get("git_commit"),
+        "deterministic": True,
+        "counts": counts,
+        "structural_validity": {
+            "valid": counts["successful_predictions"],
+            "invalid": counts["attempted_predictions"] - counts["successful_predictions"],
+            "rate": (
+                counts["successful_predictions"] / counts["attempted_predictions"]
+            ) if counts["attempted_predictions"] else 0.0,
+            "denominator": "attempted ticket predictions",
+        },
+        "quality": quality,
+        "mismatches": mismatches,
+        "human_review": {
+            "flags": review_flags,
+            "rate": (review_flags / total_expected) if total_expected else 0.0,
+            "denominator": "total expected tickets",
+        },
+        "latency_seconds": latency,
+        "tokens": tokens,
+        "metadata_coverage": metadata_coverage,
+        "monetary_cost": {
+            "value": None,
+            "status": "unknown",
+            "reason": "no verified pricing data is available",
+        },
+    }
+    return report
+
+
+def _ticket_quality(by_id, reference, taxonomy):
+    """Compute ticket-level quality shared by both formats."""
+    expected_ids = sorted(reference)
     predicted: Dict[str, Dict[str, Optional[str]]] = {}
     valid_flags: Dict[str, bool] = {}
     for ticket_id in expected_ids:
@@ -178,18 +258,14 @@ def evaluate_predictions(
         valid_flags[ticket_id] = True
 
     successful = sum(1 for ticket_id in expected_ids if valid_flags[ticket_id])
-    failed = len(present_ids) - successful
-    missing_count = len(expected_ids) - len(present_ids)
+    attempted_count = len([tid for tid in expected_ids if tid in by_id])
+    failed = attempted_count - successful
+    missing_count = len(expected_ids) - attempted_count
 
-    # --- quality metrics ----------------------------------------------------
     quality: Dict[str, dict] = {}
     for field in CLASSIFICATION_FIELDS:
         expected_values = [reference[ticket_id][field] for ticket_id in expected_ids]
         predicted_values = [predicted[ticket_id][field] for ticket_id in expected_ids]
-        if len(expected_values) != len(predicted_values):
-            raise EvaluationDataError(
-                f"internal length mismatch for field {field!r}"
-            )
         quality[field] = classification_field_metrics(expected_values, predicted_values)
 
     overall_correct = sum(quality[field]["correct"] for field in CLASSIFICATION_FIELDS)
@@ -202,10 +278,8 @@ def evaluate_predictions(
             for field in CLASSIFICATION_FIELDS
         )
     )
-
     task_macro_f1 = [quality[field]["macro_f1"] for field in CLASSIFICATION_FIELDS]
 
-    # --- mismatches --------------------------------------------------------
     mismatches: List[dict] = []
     for ticket_id in expected_ids:
         for field in CLASSIFICATION_FIELDS:
@@ -232,7 +306,6 @@ def evaluate_predictions(
                     }
                 )
 
-    # --- human review ------------------------------------------------------
     review_flags = 0
     for ticket_id in expected_ids:
         record = by_id.get(ticket_id)
@@ -242,49 +315,69 @@ def evaluate_predictions(
         if result.get("needs_human_review") is True:
             review_flags += 1
 
-    # --- telemetry ---------------------------------------------------------
+    counts = {
+        "total_expected": len(expected_ids),
+        "attempted_predictions": attempted_count,
+        "records_present": attempted_count,
+        "successful_predictions": successful,
+        "failed_predictions": failed,
+        "missing_predictions": missing_count,
+    }
+    quality["overall_label_accuracy"] = {
+        "correct": overall_correct,
+        "total": overall_total,
+        "accuracy": (overall_correct / overall_total) if overall_total else 0.0,
+    }
+    quality["exact_match"] = {
+        "correct": exact_correct,
+        "total": len(expected_ids),
+        "accuracy": (exact_correct / len(expected_ids)) if expected_ids else 0.0,
+    }
+    quality["mean_task_macro_f1"] = (
+        sum(task_macro_f1) / len(task_macro_f1) if task_macro_f1 else 0.0
+    )
+    quality["critical_urgency_recall"] = critical_urgency_recall(
+        [reference[ticket_id]["urgency"] for ticket_id in expected_ids],
+        [predicted[ticket_id]["urgency"] for ticket_id in expected_ids],
+        CRITICAL_URGENCY_LABEL,
+    )
+    return quality, mismatches, counts, review_flags
+
+
+def _legacy_telemetry(by_id, reference, counts):
+    """Compute legacy ticket-level telemetry (one request per ticket)."""
+    expected_ids = sorted(reference)
+    present_ids = [tid for tid in expected_ids if tid in by_id]
     latencies: List[float] = []
     input_tokens: List[int] = []
     output_tokens: List[int] = []
     total_tokens: List[int] = []
-    metadata_valid = {field: 0 for field in METADATA_FIELDS}
-    metadata_invalid = {field: 0 for field in METADATA_FIELDS}
-    metadata_absent = {field: 0 for field in METADATA_FIELDS}
+    metadata_valid = {field: 0 for field in LEGACY_METADATA_FIELDS}
+    metadata_invalid = {field: 0 for field in LEGACY_METADATA_FIELDS}
+    metadata_absent = {field: 0 for field in LEGACY_METADATA_FIELDS}
     config_present = {field: 0 for field in CONFIG_FIELDS}
-    records_present = len(present_ids)
 
     for ticket_id in present_ids:
         record = by_id[ticket_id]
         metadata = record.get("metadata")
         if not isinstance(metadata, dict):
             metadata = {}
-
         for field in ("model", "prompt_version", "taxonomy_version"):
-            _tally_string_metadata(
-                metadata, field, metadata_valid, metadata_invalid, metadata_absent
-            )
-        _tally_latency(
-            metadata, metadata_valid, metadata_invalid, metadata_absent, latencies
-        )
+            _tally_string_metadata(metadata, field, metadata_valid, metadata_invalid, metadata_absent)
+        _tally_latency(metadata, metadata_valid, metadata_invalid, metadata_absent, latencies)
         for field, bucket in (
             ("prompt_tokens", input_tokens),
             ("completion_tokens", output_tokens),
             ("total_tokens", total_tokens),
         ):
-            _tally_tokens(
-                metadata, field, bucket, metadata_valid, metadata_invalid, metadata_absent
-            )
-
+            _tally_tokens(metadata, field, bucket, metadata_valid, metadata_invalid, metadata_absent)
         for field in CONFIG_FIELDS:
             if record.get(field) is not None:
                 config_present[field] += 1
 
-    def coverage(
-        valid: Dict[str, int],
-        invalid: Dict[str, int],
-        absent: Dict[str, int],
-        denominator: int,
-    ) -> Dict[str, dict]:
+    records_present = len(present_ids)
+
+    def cov(valid, invalid, absent, denominator):
         return {
             field: {
                 "valid": valid[field],
@@ -296,70 +389,104 @@ def evaluate_predictions(
             for field in valid
         }
 
-    total_expected = len(expected_ids)
+    metadata_coverage = {
+        "records_present": records_present,
+        "metadata": cov(metadata_valid, metadata_invalid, metadata_absent, records_present),
+        "request_configuration": {
+            field: {
+                "present": config_present[field],
+                "total": records_present,
+                "rate": (config_present[field] / records_present) if records_present else 0.0,
+            }
+            for field in config_present
+        },
+    }
+    return (
+        latency_statistics(latencies),
+        {
+            "input": token_statistics(input_tokens),
+            "output": token_statistics(output_tokens),
+            "total": token_statistics(total_tokens),
+        },
+        metadata_coverage,
+    )
 
+
+# --- request-level evaluation ----------------------------------------------
+
+def _evaluate_request(
+    bundle: dict,
+    reference: Dict[str, dict],
+    taxonomy: Taxonomy,
+) -> dict:
+    requests = validate_request_bundle(bundle)
+    validate_request_reality(bundle)
+    reference_ids = set(reference)
+    if not reference_ids:
+        raise EvaluationDataError("reference label mapping is empty")
+
+    # --- link predictions to requests -------------------------------------
+    tickets = bundle.get("tickets")
+    if not isinstance(tickets, list):
+        raise EvaluationDataError("request-level bundle must contain 'tickets'")
+
+    by_id = validate_ticket_links(tickets, requests)
+
+    unexpected = sorted(set(by_id) - reference_ids)
+    if unexpected:
+        raise EvaluationDataError(
+            f"prediction bundle contains unexpected ticket ID(s): "
+            f"{', '.join(unexpected[:5])}"
+        )
+
+    # Every requested ticket must have a prediction record.
+    requested_ids = request_ticket_ids(requests)
+    missing_links = sorted(set(requested_ids) - set(by_id))
+    if missing_links:
+        raise EvaluationDataError(
+            f"requested ticket(s) have no prediction record: {', '.join(missing_links[:5])}"
+        )
+    # A prediction must not reference a ticket that was not requested.
+    extra = sorted(set(by_id) - set(requested_ids))
+    if extra:
+        raise EvaluationDataError(
+            f"prediction ticket(s) were not requested: {', '.join(extra[:5])}"
+        )
+
+    quality, mismatches, counts, review_flags = _ticket_quality(by_id, reference, taxonomy)
+    request_block = _request_telemetry(requests, counts)
+
+    total_expected = len(reference_ids)
     report = {
         "schema_version": REPORT_SCHEMA_VERSION,
+        "evidence_format": "request_level",
         "experiment": bundle.get("experiment"),
         "git_commit": bundle.get("git_commit"),
         "deterministic": True,
-        "counts": {
-            "total_expected": total_expected,
-            "records_present": records_present,
-            "successful_predictions": successful,
-            "failed_predictions": failed,
-            "missing_predictions": missing_count,
-        },
+        "counts": counts,
+        "requests": request_block["counts"],
         "structural_validity": {
-            "valid": successful,
-            "invalid": records_present - successful,
-            "rate": (successful / records_present) if records_present else 0.0,
-            "denominator": "records present",
+            "valid": counts["successful_predictions"],
+            "invalid": counts["attempted_predictions"] - counts["successful_predictions"],
+            "rate": (
+                counts["successful_predictions"] / counts["attempted_predictions"]
+            ) if counts["attempted_predictions"] else 0.0,
+            "denominator": "attempted ticket predictions",
         },
-        "quality": {
-            **quality,
-            "overall_label_accuracy": {
-                "correct": overall_correct,
-                "total": overall_total,
-                "accuracy": (overall_correct / overall_total) if overall_total else 0.0,
-            },
-            "exact_match": {
-                "correct": exact_correct,
-                "total": total_expected,
-                "accuracy": (exact_correct / total_expected) if total_expected else 0.0,
-            },
-            "mean_task_macro_f1": (
-                sum(task_macro_f1) / len(task_macro_f1) if task_macro_f1 else 0.0
-            ),
-        },
+        "quality": quality,
         "mismatches": mismatches,
         "human_review": {
             "flags": review_flags,
             "rate": (review_flags / total_expected) if total_expected else 0.0,
             "denominator": "total expected tickets",
         },
-        "latency_seconds": latency_statistics(latencies),
-        "tokens": {
-            "input": token_statistics(input_tokens),
-            "output": token_statistics(output_tokens),
-            "total": token_statistics(total_tokens),
-        },
-        "metadata_coverage": {
-            "records_present": records_present,
-            "metadata": coverage(
-                metadata_valid, metadata_invalid, metadata_absent, records_present
-            ),
-            "request_configuration": {
-                field: {
-                    "present": config_present[field],
-                    "total": records_present,
-                    "rate": (
-                        config_present[field] / records_present
-                    ) if records_present else 0.0,
-                }
-                for field in config_present
-            },
-        },
+        "latency_seconds": request_block["latency_seconds"],
+        "tokens": request_block["tokens"],
+        "tokens_per_ticket": request_block["tokens_per_ticket"],
+        "amortized_latency_per_ticket_seconds": request_block[
+            "amortized_latency_per_ticket_seconds"
+        ],
+        "request_telemetry_coverage": request_block["coverage"],
         "monetary_cost": {
             "value": None,
             "status": "unknown",
@@ -369,13 +496,89 @@ def evaluate_predictions(
     return report
 
 
-def _tally_string_metadata(
-    metadata: dict,
-    field: str,
-    valid: Dict[str, int],
-    invalid: Dict[str, int],
-    absent: Dict[str, int],
-) -> None:
+def _request_telemetry(requests, counts) -> dict:
+    """Compute request-level telemetry counted exactly once per request."""
+    request_count = len(requests)
+    request_failures = sum(1 for record in requests if record.get("status") == "failed")
+    # Attempted tickets: tickets that were part of a performed request. This
+    # differs from total_expected when the run was a partial experiment (pilot).
+    attempted_tickets = sum(len(record.get("requested_ticket_ids", [])) for record in requests)
+
+    latencies: List[float] = []
+    input_tokens: List[int] = []
+    output_tokens: List[int] = []
+    total_tokens: List[int] = []
+    valid = {field: 0 for field in REQUEST_TELEMETRY_FIELDS}
+    invalid = {field: 0 for field in REQUEST_TELEMETRY_FIELDS}
+    absent = {field: 0 for field in REQUEST_TELEMETRY_FIELDS}
+
+    for record in requests:
+        _tally_latency(record, valid, invalid, absent, latencies)
+        for field, bucket in (
+            ("prompt_tokens", input_tokens),
+            ("completion_tokens", output_tokens),
+            ("total_tokens", total_tokens),
+        ):
+            _tally_tokens(record, field, bucket, valid, invalid, absent)
+
+    token_totals = request_token_totals(input_tokens, output_tokens, total_tokens)
+    total_expected = counts["total_expected"]
+    successful_tickets = counts["successful_predictions"]
+
+    coverage_block = {
+        "requests": request_count,
+        "telemetry": {
+            field: coverage(valid[field], invalid[field], absent[field], request_count)
+            for field in REQUEST_TELEMETRY_FIELDS
+        },
+        "incomplete_measurement": {
+            "token_coverage_complete": token_totals["total_count"] == request_count,
+            "latency_coverage_complete": len(latencies) == request_count,
+            "note": (
+                "totals cover measured requests only; incomplete coverage is "
+                "not treated as complete experiment cost"
+            ),
+        },
+    }
+
+    return {
+        "counts": {
+            "total_requests": request_count,
+            "successful_requests": request_count - request_failures,
+            "failed_requests": request_failures,
+            "expected_tickets": total_expected,
+            "attempted_tickets": attempted_tickets,
+            "successful_tickets": successful_tickets,
+            "failed_tickets": counts["failed_predictions"],
+            "missing_tickets": counts["missing_predictions"],
+        },
+        "latency_seconds": request_latency_statistics(latencies),
+        "tokens": {
+            "input": token_totals["input"],
+            "output": token_totals["output"],
+            "total": token_totals["total"],
+            "input_measured_requests": token_totals["input_count"],
+            "output_measured_requests": token_totals["output_count"],
+            "total_measured_requests": token_totals["total_count"],
+        },
+        "tokens_per_ticket": {
+            "per_expected_ticket": tokens_per_ticket(token_totals["total"], total_expected),
+            "per_successful_ticket": tokens_per_ticket(
+                token_totals["total"], successful_tickets
+            ),
+            "denominator_expected": total_expected,
+            "denominator_successful": successful_tickets,
+        },
+        "amortized_latency_per_ticket_seconds": amortized_latency_per_ticket(
+            request_latency_statistics(latencies)["sum"], total_expected
+        ),
+        "coverage": coverage_block,
+    }
+
+
+# --- tally helpers ---------------------------------------------------------
+
+def _tally_string_metadata(metadata, field, valid, invalid, absent) -> None:
     if field not in metadata or metadata[field] is None:
         absent[field] += 1
         return
@@ -385,13 +588,7 @@ def _tally_string_metadata(
         invalid[field] += 1
 
 
-def _tally_latency(
-    metadata: dict,
-    valid: Dict[str, int],
-    invalid: Dict[str, int],
-    absent: Dict[str, int],
-    bucket: List[float],
-) -> None:
+def _tally_latency(metadata, valid, invalid, absent, bucket) -> None:
     field = "latency_seconds"
     if field not in metadata or metadata[field] is None:
         absent[field] += 1
@@ -404,14 +601,7 @@ def _tally_latency(
         invalid[field] += 1
 
 
-def _tally_tokens(
-    metadata: dict,
-    field: str,
-    bucket: List[int],
-    valid: Dict[str, int],
-    invalid: Dict[str, int],
-    absent: Dict[str, int],
-) -> None:
+def _tally_tokens(metadata, field, bucket, valid, invalid, absent) -> None:
     if field not in metadata or metadata[field] is None:
         absent[field] += 1
         return
@@ -455,9 +645,11 @@ def format_terminal_summary(report: dict) -> str:
         return "n/a" if value is None else f"{value:.4f}"
 
     lines = [
-        "Development baseline evaluation (offline, deterministic)",
+        "Development evaluation (offline, deterministic)",
         "=" * 60,
+        f"Evidence format:        {report['evidence_format']}",
         f"Tickets expected:        {counts['total_expected']}",
+        f"Tickets attempted:       {counts.get('attempted_predictions', counts['records_present'])}",
         f"Successful predictions:  {counts['successful_predictions']}",
         f"Failed predictions:      {counts['failed_predictions']}",
         f"Missing predictions:     {counts['missing_predictions']}",
@@ -478,6 +670,9 @@ def format_terminal_summary(report: dict) -> str:
         f"  Exact match:           {quality['exact_match']['correct']}/{quality['exact_match']['total']} "
         f"({pct(quality['exact_match']['accuracy'])})",
         f"  Mean task Macro F1:    {num(quality['mean_task_macro_f1'])}",
+        f"  Critical urgency recall: {num(quality['critical_urgency_recall']['recall'])} "
+        f"({quality['critical_urgency_recall']['true_positive']}/"
+        f"{quality['critical_urgency_recall']['support']})",
         "",
         "Macro F1 (union): "
         + ", ".join(
@@ -493,24 +688,60 @@ def format_terminal_summary(report: dict) -> str:
         f"(mean {num(latency['mean'])}, median {num(latency['median'])}, "
         f"P95 {num(latency['p95'])})",
         f"  Latency range:   {num(latency['min'])} - {num(latency['max'])} s",
-        f"  Input tokens:    {tokens['input']['sum']}",
-        f"  Output tokens:   {tokens['output']['sum']}",
-        f"  Total tokens:    {tokens['total']['sum']}",
-        "",
-        f"Monetary cost: {report['monetary_cost']['status']} "
-        f"({report['monetary_cost']['reason']})",
+        f"  Input tokens:    {tokens['input'].get('sum') if isinstance(tokens['input'], dict) else tokens['input']}",
+        f"  Output tokens:   {tokens['output'].get('sum') if isinstance(tokens['output'], dict) else tokens['output']}",
+        f"  Total tokens:    {tokens['total'].get('sum') if isinstance(tokens['total'], dict) else tokens['total']}",
     ]
-    return "\n".join(lines)
+
+    if isinstance(tokens.get("total"), int):
+        # Request-level tokens.total is an integer sum over measured requests.
+        if not report.get("request_telemetry_coverage", {}).get(
+            "incomplete_measurement", {}
+        ).get("token_coverage_complete", True):
+            lines.append(
+                "  Telemetry scope: partial (totals cover measured requests only; "
+                "not complete experiment cost)"
+            )
+        else:
+            lines.append(
+                "  Telemetry scope: complete (all requests measured)"
+            )
+    lines.append("")
+
+    if report.get("requests"):
+        req = report["requests"]
+        lines.append(f"Requests total:          {req['total_requests']}")
+        lines.append(f"Successful requests:     {req['successful_requests']}")
+        lines.append(f"Failed requests:         {req['failed_requests']}")
+        lines.append(f"Tickets attempted:       {req.get('attempted_tickets', 'n/a')}")
+    if report.get("tokens_per_ticket"):
+        tpt = report["tokens_per_ticket"]
+        lines.append(
+            f"Tokens per expected ticket: {num(tpt['per_expected_ticket'])}; "
+            f"per successful ticket: {num(tpt['per_successful_ticket'])}"
+        )
+    if report.get("amortized_latency_per_ticket_seconds") is not None:
+        lines.append(
+            "Amortized API latency per ticket: "
+            f"{num(report['amortized_latency_per_ticket_seconds'])} s "
+            "(total request latency / expected tickets; not per-ticket response latency)"
+        )
+    lines.append("")
+    lines.append(
+        f"Monetary cost: {report['monetary_cost']['status']} "
+        f"({report['monetary_cost']['reason']})"
+    )
+    return "\n".join(lines) + "\n"
 
 
-def write_report(report: dict, path: str) -> None:
-    """Write the machine-readable JSON report to ``path``.
+def write_report(report: dict, output_path: str) -> None:
+    """Write the machine-readable report as JSON.
 
-    Serialized with ``allow_nan=False`` so the report can never contain
-    ``NaN`` or ``Infinity`` tokens; such values raise ``ValueError``.
+    Serialized with ``allow_nan=False`` so a report can never contain NaN or
+    Infinity.
     """
-    with open(path, "w", encoding="utf-8") as handle:
-        json.dump(report, handle, indent=2, sort_keys=False, allow_nan=False)
+    with open(output_path, "w", encoding="utf-8") as handle:
+        json.dump(report, handle, indent=2, ensure_ascii=False, allow_nan=False)
         handle.write("\n")
 
 

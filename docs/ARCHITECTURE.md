@@ -65,14 +65,39 @@ Streamlit. The AI adapter is the only place that knows about the API.
 - `metrics.py` — pure metric functions: accuracy, per-class precision/recall/F1,
   Macro F1 (union and reference-supported), confusion matrices, nearest-rank
   percentiles and latency/token statistics.
+- `request_format.py` — evidence-format detection (legacy single-ticket vs
+  request-level) and request-level validation: unique request IDs, supported
+  batch sizes, `actual_batch_size <= configured_batch_size`, failed requests
+  require a controlled `error_category`, cross-request configuration
+  consistency.
+- `request_metrics.py` — request-level metrics: request latency statistics,
+  request token totals (counted once per request), tokens per ticket,
+  amortized latency per ticket, critical urgency recall and coverage.
 - `loader.py` — reference-label CSV reading and prediction-bundle loading with
   SHA-256 helpers, safe output-path validation and required experiment
   configuration validation.
 - `integrity.py` — evidence integrity verification (hashes, ID alignment,
-  configuration consistency, explicit `mocked=false`, single-ticket batch).
+  configuration consistency, explicit `mocked=false`, single-ticket batch,
+  historical baseline source commit `5152da1` and historical client hash).
 - `evaluator.py` — `evaluate_predictions`, `evaluate_files`,
   `format_terminal_summary`, `write_report`, telemetry validators.
 - CLI: `scripts/evaluate_predictions.py`.
+
+### 9. Batch classification — `src/classification/batch_*`
+- `batch_prompt_builder.py` — dedicated batch prompt with its own version
+  `1.0.0-batch`; the approved taxonomy guidance and shared instructions appear
+  once per request and tickets are supplied as untrusted data.
+- `batch_validator.py` — strict batch response validation: exactly one
+  classification per requested ticket, order-independent identity, no partial
+  success.
+- `batch_orchestrator.py` — `classify_tickets(tickets, taxonomy, client,
+  batch_size=..., request_ids=...)` returning ticket predictions plus request
+  telemetry. Supported batch sizes 1, 5, 10, 20 (smaller final batch allowed).
+  No retries, concurrency or caching. `request_ids` lets a caller persist a
+  request identity before the API call.
+- Experiment runner: `scripts/run_batch_experiment.py` (offline `prepare`,
+  gated `pilot` and `run-live`, durable journaling, output-overwrite refusal,
+  dataset/taxonomy hash verification). Protocol: `docs/EXPERIMENTS.md`.
 
 ## Single-ticket classification
 
@@ -159,14 +184,16 @@ It compares saved prediction bundles with reference labels and produces a
 machine-readable JSON report plus a terminal summary. It is pure and
 independent of the LongCat client: it never makes a network request, reads no
 credentials and imports the validator/taxonomy only to judge structural
-validity.
+validity. Sprint 4.4.1 extends it to the request-level evidence format while
+keeping the legacy single-ticket baseline readable without migration.
 
 Policy:
 
 - Accuracy is always `correct / total_expected`. Missing and invalid
   predictions count as incorrect and are never removed from a denominator;
   they appear as visible `<missing>` / `<failed>` confusion-matrix columns.
-- Duplicate ticket IDs, unexpected ticket IDs and inconsistent experiment
+- Duplicate ticket IDs, duplicate request IDs, unexpected ticket IDs, invalid
+  prediction-to-request links and inconsistent experiment or request
   configurations are rejected explicitly.
 - Missing telemetry stays missing: absent latency or token values are excluded
   from statistics and reported through metadata coverage, never converted to
@@ -177,10 +204,12 @@ Policy:
   reason.
 - The output path is validated before writing and rejected when it references
   any input file (including relative paths, symlinks and hard links).
-- The current evidence format supports single-ticket requests only;
-  `batch_size` greater than 1 is rejected because request-level telemetry is
-  not yet supported. Batch telemetry will require request-level accounting in
-  Sprint 4.4.
+- Two evidence formats are supported: legacy (schema `1.0.0`, one record per
+  single-ticket request) and request-level (schema `1.1.0`, ticket predictions
+  plus request telemetry). In the request format, tokens and latency are
+  counted exactly once per request and are never duplicated onto tickets.
+- Incomplete token coverage is never treated as complete experiment cost: a
+  reported total is the sum over measured requests only.
 - Reference labels are validated against the approved taxonomy; empty or
   whitespace-only IDs/fields are rejected; real evidence records must
   explicitly declare `mocked=false`; required configuration fields must be
@@ -188,15 +217,22 @@ Policy:
 
 Metrics: per-field accuracy, overall label accuracy, exact match, per-class
 precision/recall/F1/support, Macro F1 over the reference/predicted union and
-over reference-supported classes, mean task Macro F1, confusion matrices,
-human review count/rate, latency (sum, mean, median, min, max, nearest-rank
-P95), token statistics and metadata coverage.
+over reference-supported classes, mean task Macro F1, critical urgency recall,
+confusion matrices, human review count/rate, ticket-level latency/token
+statistics and metadata coverage (legacy); request counts and failures, total
+tokens across unique requests, tokens per expected/successful ticket, total
+measured API latency, mean and P95 request latency, amortized API latency per
+ticket and request telemetry coverage (request format).
 
 Evidence integrity is verified before evaluation: the predictions file
 SHA-256 against the frozen baseline hash, exact ticket-ID alignment with the
 reference labels, consistent model/prompt/taxonomy/commit/batch-size/max_tokens,
 and dataset, reference-label, taxonomy and source-client hashes against the
-bundle manifest and the files on disk. Any violation fails explicitly.
+bundle manifest and the files on disk. The recorded `git_commit` must match
+the historical baseline source commit `5152da1` and the recorded source-client
+hash must match the historical client hash at that commit, so historical
+source-client verification survives a current-client change. Any violation
+fails explicitly.
 
 CLI:
 

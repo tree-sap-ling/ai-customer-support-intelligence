@@ -20,6 +20,7 @@ from typing import Dict, Optional
 
 from .loader import (
     CLASSIFICATION_FIELDS,
+    CONFIG_FIELDS,
     EvaluationDataError,
     read_prediction_bundle,
     read_reference_labels,
@@ -32,6 +33,19 @@ from .loader import (
 # constant for verification only; it is not a quality metric.
 BASELINE_PREDICTIONS_SHA256 = (
     "b73f7c3d0d2883a91b7b745986d9a5b8b876716ade680ac716ec18bf9586909e"
+)
+
+# Historical provenance anchor: the source commit of the baseline evidence.
+# Recorded so that historical source-client verification survives even if the
+# current client changes. It is never used to replace the baseline's expected
+# hashes.
+BASELINE_SOURCE_COMMIT = "5152da1"
+
+# SHA-256 of src/classification/longcat_client.py at the baseline source
+# commit 5152da1. This is the historical client hash the baseline evidence was
+# produced with; it is preserved even if the current client file changes.
+BASELINE_CLIENT_SHA256 = (
+    "e2c7eb59b6c33c6f3b9c4ba770084faaa5206c0cefb9e92800a69e84f68ad619"
 )
 
 
@@ -67,7 +81,12 @@ def verify_baseline_integrity(
       paths are supplied;
     - model, prompt version, taxonomy version, git commit, batch size and
       ``max_tokens`` are consistent across all records;
-    - no record is mocked and no record failed.
+    - no record is mocked and no record failed;
+    - the recorded ``git_commit`` matches the historical baseline source commit
+      ``5152da1`` (provenance anchor);
+    - the recorded source-client hash matches the historical client hash at the
+      baseline source commit, preserved as :data:`BASELINE_CLIENT_SHA256`, so
+      historical source-client verification survives a current-client change.
 
     Returns a dict of the verified hashes.
     """
@@ -145,6 +164,29 @@ def verify_baseline_integrity(
                 "classification"
             )
 
+    # Cross-record configuration consistency (standalone integrity check).
+    baseline = records[0]
+    for index, record in enumerate(records):
+        for field in CONFIG_FIELDS:
+            if record.get(field) != baseline.get(field):
+                raise EvaluationDataError(
+                    f"inconsistent experiment field {field!r} across records"
+                )
+
+    # --- historical provenance anchor ---------------------------------------
+    recorded_commit = bundle.get("git_commit")
+    if recorded_commit != BASELINE_SOURCE_COMMIT:
+        raise EvaluationDataError(
+            "bundle git_commit does not match the historical baseline source "
+            f"commit {BASELINE_SOURCE_COMMIT}"
+        )
+    declared_client = bundle.get("client_sha256")
+    if declared_client != BASELINE_CLIENT_SHA256:
+        raise EvaluationDataError(
+            "bundle client_sha256 does not match the historical baseline source "
+            "client hash"
+        )
+
     # --- hashes against the manifest / files ---------------------------------
     verified: Dict[str, str] = {
         "predictions_sha256": predictions_sha,
@@ -212,5 +254,7 @@ def _verify_external_hash(
 
 __all__ = [
     "BASELINE_PREDICTIONS_SHA256",
+    "BASELINE_SOURCE_COMMIT",
+    "BASELINE_CLIENT_SHA256",
     "verify_baseline_integrity",
 ]

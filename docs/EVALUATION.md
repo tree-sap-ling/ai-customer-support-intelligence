@@ -191,6 +191,11 @@ Sprint 4.3 delivers the reusable, deterministic, offline evaluation harness in
   contains no randomness, no network and no provider dependency.
 - Independent of the LongCat client: it imports the validator and taxonomy for
   structural validity only and never constructs or calls a client.
+- Two evidence formats are supported:
+  - **legacy** (schema `1.0.0`) — the frozen single-ticket baseline, read
+    without migration or modification;
+  - **request** (schema `1.1.0`) — ticket-level predictions plus request-level
+    telemetry, with tokens and latency counted once per request.
 - Missing and invalid predictions count as incorrect in every quality metric.
   They are never removed from a denominator; they appear as the visible
   `<missing>` / `<failed>` columns in confusion matrices.
@@ -204,14 +209,27 @@ Sprint 4.3 delivers the reusable, deterministic, offline evaluation harness in
   report records cost as `unknown` with a reason.
 - The output path is checked before writing and rejected when it references
   any input file, including through relative paths, symlinks or hard links.
-- The current evidence format supports single-ticket requests only.
-  `batch_size` greater than 1 is rejected explicitly because request-level
-  telemetry is not yet supported. Batch telemetry will require request-level
-  accounting in Sprint 4.4.
+- Duplicate request IDs, invalid prediction-to-request links and inconsistent
+  request configuration are rejected explicitly.
 - Reference labels are validated against the approved taxonomy; empty or
   whitespace-only reference IDs/fields are rejected; real evidence records
   must explicitly declare `mocked=false`; required experiment configuration
   fields must be present and valid.
+- Incomplete token coverage is never treated as complete experiment cost: a
+  reported total is the sum over measured requests only.
+- Reference mappings supplied directly to the public evaluator are validated
+  against the approved taxonomy (IDs, fields, category/subcategory pairs,
+  sentiment and urgency), not only CSV-based entry points.
+- Standalone legacy integrity verification checks cross-record configuration
+  consistency.
+- Request-to-ticket integrity is enforced: each ticket is requested by at most
+  one request, each prediction is linked to the request that requested it, and
+  request and ticket statuses must agree. `actual_batch_size` must equal the
+  number of requested tickets, `timeout_seconds` must be a finite positive
+  number consistent across requests, and a failed request must carry a
+  controlled error category while a successful request must not.
+- Low-level confusion matrices keep every expected observation visible and
+  reject mismatched sequence lengths instead of truncating through zip.
 
 ### 12.2 Metrics
 
@@ -231,6 +249,21 @@ Sprint 4.3 delivers the reusable, deterministic, offline evaluation harness in
   minimum and maximum.
 - Metadata coverage: per-field present/total and rate for telemetry and request
   configuration.
+- Request-level telemetry (schema `1.1.0`): request counts and failures, total
+  tokens across unique requests, tokens per expected ticket, tokens per
+  successfully classified ticket, total measured API latency, mean and P95
+  request latency, and amortized API latency per ticket. Amortized latency is
+  total request latency divided by expected tickets and is clearly distinguished
+  from the latency of an individual ticket response.
+- Critical urgency recall: recall for the `Critical` urgency class, computed at
+  ticket level with missing and failed predictions counted as not Critical.
+- Attempted vs expected ticket counts: attempted counts report the tickets that
+  were part of a performed request; expected counts report the full reference
+  set. Missing (unattempted) tickets stay visible and count as incorrect in
+  quality metrics.
+- Complete vs partial telemetry: a token/latency total is marked complete only
+  when every request was measured; otherwise it is partial and is never treated
+  as complete experiment cost or used to claim full-experiment savings.
 
 ### 12.3 Evidence integrity
 
@@ -244,10 +277,15 @@ Before evaluation the harness can verify the saved prediction bundle:
   and `max_tokens` across records;
 - dataset, reference-label, taxonomy and source-client hashes against the
   bundle manifest and the files on disk;
-- no mocked records and no failed records.
+- no mocked records and no failed records;
+- the recorded `git_commit` matches the historical baseline source commit
+  `5152da1` and the recorded source-client hash matches the historical client
+  hash at that commit, so historical source-client verification survives a
+  current-client change.
 
 Any violation fails explicitly with a non-zero exit code and a controlled
 message. The frozen evidence file is never modified, regenerated or overwritten.
+The historical expected hashes are never replaced with current source hashes.
 
 ### 12.4 Running the evaluator
 
@@ -352,15 +390,39 @@ hypothesis, not a finding.
   statistical power.
 - Monetary API cost is unknown: no verified pricing data is available.
 - The holdout remains unused for inference and configuration selection.
+- Batch classification may introduce batching context effects: classifying
+  several tickets in one request can change model behaviour compared with the
+  single-ticket baseline. The experiment compares quality across batch sizes
+  precisely to detect this, but the sample (30 tickets) is small and cannot
+  establish a general effect.
+- Amortized API latency per ticket is a whole-experiment average over request
+  latency; it is not the latency of an individual ticket response and must not
+  be reported as such.
+- Provider output-token and timeout limits are not verified; the proposed
+  `max_tokens` and timeout values are proposals only.
+- The live batch experiment has not been executed; no live batch quality,
+  token or latency results exist yet.
 
-## 14. Next planned experiment
+## 14. Batch size experiment (Sprint 4.4.1)
 
-Compare batch sizes 1, 5, 10 and 20 on the development dataset while measuring
-classification quality, token usage and latency. Batch processing and caching
-are not implemented yet; this experiment is planned, not started. The batch
-size is treated as an experiment configuration field, so a change requires a
-new saved evidence bundle and a new evaluation run rather than a modification of
-the frozen baseline. The current evaluator accepts `batch_size` 1 only;
-`batch_size` greater than 1 is rejected because request-level telemetry is not
-yet supported. Batch telemetry will require request-level accounting in Sprint
-4.4.
+Batch classification and request-level telemetry are implemented and
+offline-tested. The controlled batch-size comparison (1, 5, 10, 20) is
+prepared but not executed; the protocol and runner are in
+`docs/EXPERIMENTS.md` and `scripts/run_batch_experiment.py`.
+
+The frozen batch-1 baseline is reused as the control. Planned request counts
+are 6, 3 and 2 for batch sizes 5, 10 and 20 respectively. The live experiment
+requires explicit Product Owner approval and a real key; it is not part of the
+offline scope.
+
+## 15. Next planned experiment
+
+Execute the controlled batch-size comparison (1, 5, 10, 20) on the development
+dataset when approved, following `docs/EXPERIMENTS.md`. Batching and
+request-level telemetry are now implemented and offline-tested; the live run
+remains gated on explicit Product Owner approval and a real key.
+
+The batch size is an experiment configuration field, so a change requires a new
+saved evidence bundle and a new evaluation run rather than a modification of the
+frozen baseline. Prompt improvements and caching remain separate concerns and
+are not part of this experiment.

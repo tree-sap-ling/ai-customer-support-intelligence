@@ -1,6 +1,6 @@
 # Project Status
 
-Last updated: Sprint 4.3 — Evaluation harness and development baseline documentation (offline).
+Last updated: Sprint 4.4.1c — minimal CLI and journal fix (offline).
 
 ## Sprint 1 — Project Foundation
 
@@ -721,6 +721,66 @@ Remaining limitations:
 - Holdout remains unused for inference and configuration selection.
 - Batch telemetry will require request-level accounting in Sprint 4.4.
 
+## Sprint 4.4.1 — Batch Classification and Request-Level Telemetry
+
+Status: complete (offline implementation, tests and documentation only; no
+network, no real LLM requests, no holdout access).
+
+Done:
+- Dedicated batch prompt builder `src/classification/batch_prompt_builder.py`
+  with its own version `1.0.0-batch`. The approved taxonomy guidance and
+  shared instructions are rendered once per request; tickets are supplied as
+  untrusted data; each ticket is classified independently; the single-ticket
+  prompt v1.0.0 is unchanged.
+- Strict batch validator `src/classification/batch_validator.py`:
+  order-independent identity by `ticket_id`, exactly one classification per
+  requested ticket, rejection of missing, duplicate, unexpected, malformed and
+  truncated results. No partial success.
+- Batch orchestrator `src/classification/batch_orchestrator.py`:
+  `classify_tickets(tickets, taxonomy, client, batch_size=...)` with supported
+  batch sizes 1, 5, 10, 20, smaller final batch, one `RequestTelemetry` per
+  request (including failed requests), no retries, fallback, concurrency or
+  caching. Reuses the hardened LongCat transport.
+- Request-level evidence format (schema `1.1.0`) in `src/evaluation/`:
+  `request_format.py` (detection and validation), `request_metrics.py`
+  (request latency, token totals counted once per request, tokens per ticket,
+  amortized latency per ticket, critical urgency recall, coverage), extended
+  `evaluator.py`. Legacy single-ticket format (schema `1.0.0`) remains readable
+  without migration.
+- Offline-tested runner `scripts/run_batch_experiment.py` (`prepare` and gated
+  `run-live`) and protocol `docs/EXPERIMENTS.md`.
+- Historical provenance anchor: baseline source commit `5152da1` and historical
+  client hash preserved in `integrity.py`; historical expected hashes are not
+  replaced.
+- Documentation updated: `docs/EXPERIMENTS.md` (new), `docs/EVALUATION.md`,
+  `docs/ARCHITECTURE.md`, `docs/DECISIONS.md` (ADR-031, ADR-032),
+  `docs/PROJECT_STATUS.md`. Corrected the outdated Sprint 4.2 roadmap status.
+
+Verification (actual runs):
+- `python3 -m unittest discover -s tests` -> Ran 348 tests, OK; 0 failures,
+  0 errors, 0 skipped (65 new + 283 pre-existing).
+- `python3 scripts/evaluate_predictions.py ... --verify-integrity` -> integrity
+  verified, report written, exit 0. Baseline SHA-256 unchanged
+  (`b73f7c3d0d2883a91b7b745986d9a5b8b876716ade680ac716ec18bf9586909e`).
+- Baseline metrics reproduced exactly (only addition: `critical_urgency_recall`
+  in the report; no existing value changed).
+- `python3 scripts/run_batch_experiment.py prepare` -> deterministic plan:
+  30 tickets, batch 5 -> 6 requests, batch 10 -> 3, batch 20 -> 2.
+- `python3 -m py_compile ...` -> SYNTAX_OK; `git diff --check` -> clean.
+- No dataset, taxonomy, prompt v1.0.0 or historical evidence change; no network,
+  no credentials, no new dependencies.
+
+Remaining limitations:
+- The live batch experiment has not been executed; no live batch quality,
+  token or latency results exist.
+- Provider output-token and timeout limits are not verified; the proposed values
+  are proposals only.
+- Batch classification may introduce batching context effects; the 30-ticket
+  sample is small.
+- Amortized latency per ticket is a whole-experiment average, not per-ticket
+  response latency.
+- Monetary API cost remains unknown.
+
 ## Roadmap
 
 ### Sprint 1 — Foundation — complete
@@ -760,9 +820,102 @@ Remaining limitations:
   strengthened reference/input validation and confusion-matrix completeness;
   283 offline tests pass. Baseline metrics and evidence hash unchanged.
 
-### Sprint 4.2 — Controlled live inference (planned)
-- Manual, approved live calls with the real key; record actual latency, usage
-  and failures honestly. No accuracy claims before the evaluation harness.
+### Sprint 4.4.1 — Batch classification and request-level telemetry — complete (offline)
+- Dedicated batch prompt builder (`batch_prompt_builder.py`) with its own
+  version `1.0.0-batch`; approved taxonomy guidance and shared instructions
+  appear once per request; tickets are untrusted data; single-ticket prompt
+  v1.0.0 unchanged.
+- Strict batch validator (`batch_validator.py`): order-independent identity,
+  exactly one classification per requested ticket, no partial success.
+- Batch orchestrator (`batch_orchestrator.py`): `classify_tickets(...)` with
+  supported batch sizes 1, 5, 10, 20, smaller final batch, one
+  `RequestTelemetry` per request (including failures), no retries/concurrency/
+  caching.
+- Request-level evidence format (schema `1.1.0`) plus legacy single-ticket
+  format (schema `1.0.0`) in `src/evaluation/`; ticket-level quality and
+  request-level performance metrics; critical urgency recall; tokens-per-ticket;
+  amortized latency per ticket.
+- Offline-tested runner `scripts/run_batch_experiment.py` and protocol
+  `docs/EXPERIMENTS.md`. Live experiment not executed.
+- Historical provenance anchor: baseline source commit `5152da1` and historical
+  client hash preserved in `integrity.py`.
+- 348 offline tests pass. Baseline metrics and evidence hash unchanged.
+
+### Sprint 4.4.1a — Batch experiment integrity and safe execution — complete (offline)
+- `read_prediction_bundle` and the CLI now support both legacy (`records`) and
+  request-level (`requests` + `tickets`) evidence; end-to-end file and CLI
+  regression test added for the new format.
+- Request-to-ticket integrity enforced: explicit ticket-to-request ownership,
+  unique attempted tickets, correct links, matching statuses,
+  `actual_batch_size == len(requested_ticket_ids)`, finite positive consistent
+  `timeout_seconds`, consistent error categories, explicit `mocked=false`.
+- Runner safety: refuses to overwrite existing outputs (symlink/hardlink
+  included) before any transport; durable request-level journaling with
+  started-before-call and flush-after-request; interrupted requests stay
+  started and are never successful or repeated; no retries/fallback/resume/
+  concurrency/caching.
+- Five-ticket pilot (D0001..D0005) runs exactly one batch-5 request, saved
+  separately; pilot evidence incorporation documented.
+- Provenance recorded: experiment ID, UTC timestamps, reviewed git commit,
+  dataset/taxonomy hashes, prompt version/hash, client hash, model, batch size,
+  max_tokens, timeout, planned/attempted counts, `mocked=false`. Dataset and
+  taxonomy hashes verified against the committed baseline before live runs.
+- Deferred evaluation fixes: reference mappings validated in the public
+  evaluator; cross-record configuration consistency in standalone legacy
+  integrity; confusion-matrix completeness preserved; historical baseline
+  source verified via the historical client artifact at `5152da1`; historical
+  hashes preserved; complete vs partial telemetry distinguished in JSON and
+  terminal summaries; attempted counts reported explicitly.
+- 389 offline tests pass. Baseline metrics and evidence hash unchanged.
+
+### Sprint 4.4.1b — Targeted runner correction — complete (offline)
+- `_run_live_experiment` now executes requests strictly sequentially: one
+  request ID, started entry persisted and fsynced, `classify_tickets` for that
+  chunk only, outcomes persisted and fsynced, then the next chunk. An
+  interruption leaves prior requests completed, the interrupted request started
+  and later requests not started (verified by tests).
+- Separate durable journal and final evidence artifact; artifacts reserved
+  exclusively before transport with `O_CREAT | O_EXCL` (no predictable `.tmp`
+  with mode `w`); journal preserved on final serialization failure.
+- Injected test clients produce `mocked=true`; only the real live path produces
+  `mocked=false`. Live CLI requires an explicit `--git-commit` (no historical
+  default). Provenance persisted before the first API call.
+- Added `remainder` mode: exactly five batch-5 requests over D0006..D0030, same
+  configuration as the pilot, saved separately; no automatic resume or retry.
+- Regression tests exercise the real `_run_live_experiment`, including
+  KeyboardInterrupt durability, transport-entry durability observation,
+  malicious temp symlink, serialization failure, pilot/remainder call counts,
+  missing commit and missing key.
+- 395 offline tests pass. Baseline metrics and evidence hash unchanged.
+
+### Sprint 4.4.1c — Minimal CLI and journal fix — complete (offline)
+- Removed the duplicate output/journal reservation from `main()`; reservation
+  now happens exclusively inside `_run_live_experiment()` as the single
+  authoritative location before transport construction.
+- Journal provenance is now part of the journal state and is included in every
+  atomic rewrite, so it no longer disappears after the first flush. Planned
+  scope is persisted separately from actual attempted counts, and both are
+  preserved during interruption and final serialization failure.
+- The parent directory is fsynced after each atomic journal replacement on
+  Linux.
+- Added an end-to-end CLI regression test (`main()` pilot mode, approval,
+  explicit commit, patched client, fake transport): exit 0, exactly one
+  transport call, valid output and a separate journal with provenance.
+- Remainder regression test now returns only the classifications requested by
+  each individual batch and asserts five successful requests and 25 successful
+  predictions.
+- Interruption regression test now verifies the persisted journal retains
+  experiment ID, Git commit, dataset/taxonomy/prompt/client hashes, mocked
+  marker, configuration and attempted counts.
+- 396 offline tests pass. Baseline metrics and evidence hash unchanged.
+
+### Sprint 4.2 — Controlled live inference — complete (development baseline)
+- The Product Owner executed the approved live single-ticket development
+  experiment (30 real requests) outside the Hermes sandbox; evidence frozen at
+  `evals/results/dev_baseline_v1_0_0_predictions.json`
+  (SHA-256 `b73f7c3d0d2883a91b7b745986d9a5b8b876716ade680ac716ec18bf9586909e`).
+- Real latency, token usage and failures recorded honestly; evaluated offline.
+- Connectivity probe confirmed separately on 2026-12-14.
 
 ### Sprint 5 — Analytics and insights
 - Deterministic aggregation, metrics, insight building.

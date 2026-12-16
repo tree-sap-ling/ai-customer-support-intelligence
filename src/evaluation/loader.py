@@ -160,8 +160,39 @@ def _validate_reference_against_taxonomy(
         )
 
 
+def validate_reference_mapping(reference: Dict[str, dict], taxonomy) -> None:
+    """Validate a reference-label mapping in the public evaluator.
+
+    Every ticket ID and classification field must be a nonempty string, and
+    every category/subcategory pair, sentiment and urgency value must be valid
+    against the approved taxonomy. This applies to mappings supplied directly to
+    ``evaluate_predictions``, not only to CSV-based entry points.
+    """
+    if not isinstance(reference, dict) or not reference:
+        raise EvaluationDataError("reference label mapping is empty")
+    for ticket_id, record in reference.items():
+        if not isinstance(ticket_id, str) or not ticket_id.strip():
+            raise EvaluationDataError("reference label mapping has an invalid ticket_id")
+        if not isinstance(record, dict):
+            raise EvaluationDataError(
+                f"reference ticket {ticket_id!r} is not a JSON object"
+            )
+        for field in CLASSIFICATION_FIELDS:
+            value = record.get(field)
+            if not isinstance(value, str) or not value.strip():
+                raise EvaluationDataError(
+                    f"reference ticket {ticket_id!r} has an invalid {field!r}"
+                )
+        _validate_reference_against_taxonomy(record, ticket_id, taxonomy)
+
+
 def read_prediction_bundle(path: str) -> dict:
-    """Read a prediction bundle JSON file and return the decoded object."""
+    """Read a prediction bundle JSON file and return the decoded object.
+
+    Both evidence formats are accepted: legacy single-ticket (schema 1.0.0,
+    ``records``) and request-level (schema 1.1.0, ``requests`` + ``tickets``).
+    The required shape is validated by :func:`validate_bundle_shape`.
+    """
     try:
         with open(path, "r", encoding="utf-8-sig") as handle:
             data = json.load(handle)
@@ -175,13 +206,61 @@ def read_prediction_bundle(path: str) -> dict:
         raise EvaluationDataError(
             f"prediction bundle is not valid UTF-8: {path}"
         ) from exc
+    validate_bundle_shape(data)
+    return data
+
+
+def validate_bundle_shape(data: dict) -> None:
+    """Validate the top-level shape of a decoded prediction bundle.
+
+    Accepts either ``records`` (legacy single-ticket) or ``requests`` plus
+    ``tickets`` (request-level). A bundle that mixes both shapes, or that has
+    neither, is rejected. No format-specific field validation is performed here.
+    """
     if not isinstance(data, dict):
         raise EvaluationDataError("prediction bundle must be a JSON object")
-    if "records" not in data:
-        raise EvaluationDataError("prediction bundle is missing 'records'")
-    if not isinstance(data["records"], list):
-        raise EvaluationDataError("'records' must be a list")
-    return data
+
+    has_records = "records" in data
+    has_requests = "requests" in data
+
+    if has_records and has_requests:
+        raise EvaluationDataError(
+            "prediction bundle mixes 'records' and 'requests'; choose one format"
+        )
+    if has_records:
+        if not isinstance(data["records"], list):
+            raise EvaluationDataError("'records' must be a list")
+        return
+    if has_requests:
+        if not isinstance(data["requests"], list):
+            raise EvaluationDataError("'requests' must be a list")
+        if "tickets" not in data:
+            raise EvaluationDataError(
+                "request-level bundle must also contain 'tickets'"
+            )
+        if not isinstance(data["tickets"], list):
+            raise EvaluationDataError("'tickets' must be a list")
+        return
+    raise EvaluationDataError(
+        "prediction bundle must contain either 'records' or 'requests'"
+    )
+
+
+def ensure_output_available(output_path: str) -> None:
+    """Reject an output path that already exists, including via symlink/hardlink.
+
+    Used by runners that must never overwrite an existing artifact. Resolves the
+    path and checks the referent, so a symlink to an existing file and a hard
+    link to an existing inode are both rejected. Raises
+    :class:`EvaluationDataError` when the target exists.
+    """
+    if not output_path:
+        raise EvaluationDataError("output path must not be empty")
+    resolved = os.path.realpath(os.path.abspath(output_path))
+    if os.path.exists(resolved) or os.path.islink(resolved):
+        raise EvaluationDataError(
+            f"output path already exists; refusing to overwrite: {output_path}"
+        )
 
 
 def validate_record_configuration(record: dict, index: int) -> None:
@@ -307,8 +386,11 @@ __all__ = [
     "EvaluationDataError",
     "sha256_file",
     "validate_output_path",
+    "ensure_output_available",
     "read_reference_labels",
+    "validate_reference_mapping",
     "read_prediction_bundle",
+    "validate_bundle_shape",
     "validate_record_configuration",
     "verify_prediction_bundle_integrity",
 ]

@@ -3,7 +3,7 @@
 Public interface:
 
 - :func:`evaluate_predictions` — evaluate a decoded prediction bundle against
-  reference labels and an approved taxonomy.
+  reference labels and an approved taxonomy (legacy or request-level format).
 - :func:`evaluate_files` — load the evidence files and evaluate them.
 - :func:`format_terminal_summary` — concise human-readable summary.
 - :func:`write_report` — write the machine-readable JSON report.
@@ -23,7 +23,12 @@ from .evaluator import (
     format_terminal_summary,
     write_report,
 )
-from .integrity import BASELINE_PREDICTIONS_SHA256, verify_baseline_integrity
+from .integrity import (
+    BASELINE_CLIENT_SHA256,
+    BASELINE_PREDICTIONS_SHA256,
+    BASELINE_SOURCE_COMMIT,
+    verify_baseline_integrity,
+)
 from .loader import (
     EvaluationDataError,
     validate_output_path,
@@ -32,6 +37,8 @@ from .loader import (
 __all__ = [
     "REPORT_SCHEMA_VERSION",
     "BASELINE_PREDICTIONS_SHA256",
+    "BASELINE_SOURCE_COMMIT",
+    "BASELINE_CLIENT_SHA256",
     "EvaluationDataError",
     "evaluate_predictions",
     "evaluate_files",

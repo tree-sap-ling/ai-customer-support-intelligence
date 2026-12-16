@@ -430,3 +430,74 @@ Each significant decision gets an entry below.
 - Consequences: the frozen baseline is protected from accidental overwrite;
   invalid telemetry cannot inflate metrics; the baseline reproduction is
   unchanged; batch experiments remain explicitly out of scope until Sprint 4.4.
+
+## ADR-031: Batch classification with request-level telemetry
+
+- Status: accepted (Sprint 4.4.1)
+- Context: the controlled batch-size experiment (1, 5, 10, 20) needs a batch
+  prompt, strict batch validation and request-level telemetry, without changing
+  the existing single-ticket prompt v1.0.0 or the frozen baseline evidence.
+- Decision:
+  - Add a dedicated batch prompt builder with its own version `1.0.0-batch`.
+    The approved taxonomy guidance and shared instructions appear once per
+    request; tickets are supplied as untrusted data; each ticket is classified
+    independently; the response must be one JSON object with a single
+    `classifications` array containing exactly one classification per ticket.
+  - Add a strict batch validator that establishes identity by `ticket_id`,
+    accepts reordered responses, and rejects missing, duplicate, unexpected or
+    malformed results. An invalid response never becomes a partial success.
+  - Add `classify_tickets(...)` returning ticket predictions plus one
+    `RequestTelemetry` per request. Supported batch sizes 1, 5, 10, 20 with a
+    smaller final batch. No retries, concurrency or caching.
+  - Tokens and latency belong to the request and are never duplicated onto
+    ticket records. Failed requests are recorded exactly once.
+  - Extend the evaluation harness with a request-level evidence format
+    (schema `1.1.0`) alongside the legacy single-ticket format, and compute
+    quality at ticket level and performance at request level.
+- Consequences: batch experiments become attributable and auditable; the
+  single-ticket prompt and baseline are unchanged; amortized latency is
+  explicitly distinguished from per-ticket response latency; provider limits
+  remain unverified and monetary cost stays unknown.
+
+## ADR-032: Historical baseline provenance anchor at commit 5152da1
+
+- Status: accepted (Sprint 4.4.1)
+- Context: the deferred architect finding required preserving historical
+  source-client verification if the current client changes, without replacing
+  historical expected hashes with current source hashes.
+- Decision: record the baseline source commit `5152da1` and the historical
+  `longcat_client.py` SHA-256 at that commit as provenance constants, and verify
+  the bundle's declared `git_commit` and `client_sha256` against them. The
+  frozen baseline predictions hash and all other expected hashes are unchanged.
+- Consequences: the baseline remains verifiable against its historical source
+  even if the current client evolves; historical hashes are never overwritten.
+
+## ADR-033: Batch experiment integrity and safe live execution
+
+- Status: accepted (Sprint 4.4.1)
+- Context: architect review blocked live execution until file-level format
+  support, request-to-ticket integrity, safe output handling, durable
+  journaling, a five-ticket pilot and provenance recording were addressed.
+- Decision:
+  - `read_prediction_bundle` accepts both legacy (`records`) and request-level
+    (`requests` + `tickets`) shapes; the CLI evaluates both.
+  - Request-to-ticket integrity is enforced through an explicit ownership map:
+    unique request IDs, unique attempted tickets, correct prediction links,
+    matching request/ticket statuses, `actual_batch_size` equal to the requested
+    count, finite positive consistent `timeout_seconds`, and consistent error
+    categories. Real request-level evidence must declare `mocked=false`.
+  - Runners refuse to overwrite any existing output artifact (including
+    symlink and hard link) and check output availability before any API call.
+  - Durable request-level journaling persists a started state before each API
+    call and the completed/failed outcome immediately after; interrupted
+    requests stay in the started state and are never treated as successful or
+    repeated. No retries, fallback, resume, concurrency or caching.
+  - A five-ticket pilot (D0001..D0005) runs exactly one batch-5 request, saved
+    separately, and is never reported as full-development accuracy.
+  - Live execution is restricted to the approved development dataset and
+    taxonomy, verified against committed baseline provenance; holdout files are
+    never opened; reference labels are joined only offline.
+  - The runner rejects invalid `batch_size` types (booleans and non-integers)
+    before sending any request.
+- Consequences: live batch execution is safe and auditable; invalid evidence is
+  rejected explicitly; historical evidence and hashes are preserved.

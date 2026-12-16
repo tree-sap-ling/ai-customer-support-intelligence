@@ -18,6 +18,20 @@ Standard library only. Independent of Streamlit, storage and aggregation.
 
 from __future__ import annotations
 
+from .batch_orchestrator import (
+    SUPPORTED_BATCH_SIZES,
+    BatchClassificationError,
+    BatchClassificationResult,
+    RequestTelemetry,
+    TicketPrediction,
+    classify_tickets,
+)
+from .batch_prompt_builder import (
+    BATCH_PROMPT_VERSION,
+    build_batch_messages,
+    build_batch_prompt,
+)
+from .batch_validator import validate_batch_classification_response
 from .errors import ClassificationError, ClassificationValidationError
 from .longcat_client import (
     ErrorMetadata,
@@ -45,4 +59,14 @@ __all__ = [
     "build_messages",
     "build_system_message",
     "PROMPT_VERSION",
+    "SUPPORTED_BATCH_SIZES",
+    "BatchClassificationError",
+    "BatchClassificationResult",
+    "RequestTelemetry",
+    "TicketPrediction",
+    "classify_tickets",
+    "validate_batch_classification_response",
+    "build_batch_prompt",
+    "build_batch_messages",
+    "BATCH_PROMPT_VERSION",
 ]
