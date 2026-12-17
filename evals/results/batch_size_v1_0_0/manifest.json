@@ -1,0 +1,25 @@
+{
+  "experiment": "development_batch_size_comparison",
+  "source_commit": "7eb16d7439e68a9470f46729b60a34b37f6e9d65",
+  "dataset": "development",
+  "baseline_sha256": {
+    "dev_baseline_v1_0_0_predictions.json": "b73f7c3d0d2883a91b7b745986d9a5b8b876716ade680ac716ec18bf9586909e",
+    "dev_baseline_v1_0_0_metrics.json": "6b62cb60eb38337daeed03df4c60a6fa06adf6690276f7fa2703e983b206992d"
+  },
+  "artifacts_sha256": {
+    "experiment_plan.json": "50f0003b0afa37759bb5c00ef4ee380b7a3187527e5351c84406f80e7144fdcc",
+    "batch_5_pilot_predictions.json": "87be17e0811b645e3904be808d9350484629ed9368f5d25cd77152b8ba167ee3",
+    "batch_5_pilot_predictions.json.journal": "f22c7e4bf5f39382392dbf440042276a709dcfc108899ddaba2750dcaad65663",
+    "batch_5_pilot_metrics.json": "61857614e11b3d795d36e227e0a35b696c707ce80b13ee246c1d4a068a7681fb",
+    "batch_5_remainder_predictions.json": "0ea73d0e417d6b1d18064fd356f20d7aeb307934225a3b9fe1696ef3c6c38322",
+    "batch_5_remainder_predictions.json.journal": "26b26bba35df5decb7502a6a2a40603c17f419690dd788613ddedda3f3201ee5",
+    "batch_5_predictions.json": "415abac59fb332a6c4118d7fd3ad437868c16163faf16738ed673e52cb900526",
+    "batch_5_metrics.json": "b29d0bc0299b89dc66e2763923f878e06828a9cbcbc40975f827518b55f078e5",
+    "batch_10_predictions.json": "9de792228343a837216a6964af01e1cb4b074de13e0050d7a189158e20e9bc74",
+    "batch_10_predictions.json.journal": "99ec864c4ea517ed9486755893466015ae7effabcb4c587e92da7f38bf32334e",
+    "batch_10_metrics.json": "2b88da70292bb14b914cad51ec6adea7fc437ce3326fcacb7ede38547a574dfe",
+    "batch_20_predictions.json": "8c15f97e9ceb5e5e5dd5c58323ed826075db66c764568b2c6d67465922a2b733",
+    "batch_20_predictions.json.journal": "c7c59cc1ddb494c89e1b0153fd938e0897aa694db1ff380544881385f1741089",
+    "batch_20_metrics.json": "5f06ff1f80803e557ce10d0b5790c11edd31d2f891d48d94bef730a541b8da98"
+  }
+}

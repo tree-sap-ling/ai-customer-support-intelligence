@@ -1,6 +1,6 @@
 # Project Status
 
-Last updated: Sprint 4.4.1c — minimal CLI and journal fix (offline).
+Last updated: Sprint 4.4.1d — portfolio-ready batch experiment analysis (offline).
 
 ## Sprint 1 — Project Foundation
 
@@ -908,6 +908,24 @@ Remaining limitations:
   experiment ID, Git commit, dataset/taxonomy/prompt/client hashes, mocked
   marker, configuration and attempted counts.
 - 396 offline tests pass. Baseline metrics and evidence hash unchanged.
+
+### Sprint 4.4.1d — Portfolio-ready batch experiment analysis — complete (offline)
+- Verified `manifest.json` against 14 artifacts and both baseline files;
+  verified request-level provenance consistency and request-ticket links;
+  verified pilot/remainder merge into batch 5.
+- Added `scripts/compare_batch_experiments.py` (deterministic, refuses to
+  overwrite existing output, reproduces metrics through the evaluation harness)
+  and `tests/test_batch_comparison.py` (26 tests).
+- Added `evals/results/batch_size_v1_0_0/comparison.json` with quality, request
+  counts, tokens, latency, relative changes and Critical urgency precision/
+  recall.
+- Added `docs/BATCH_EXPERIMENT_REPORT.md` (English) with methodology,
+  comparison table, error analysis, quality/performance trade-off, synthetic
+  sample limitations and unknown monetary cost.
+- Headline: batch 20 overall 96.67%, exact match 86.67%, 10729 tokens,
+  39.92 s total latency, 2 requests — the most promising tested variant, not an
+  asserted production default.
+- 422 offline tests pass. Baseline metrics and evidence hash unchanged.
 
 ### Sprint 4.2 — Controlled live inference — complete (development baseline)
 - The Product Owner executed the approved live single-ticket development

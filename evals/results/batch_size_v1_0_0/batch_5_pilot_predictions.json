@@ -1,0 +1,140 @@
+{
+  "schema_version": "1.1.0",
+  "experiment": "development_batch_size_comparison",
+  "experiment_id": "2a692ee278874a0196335525c7dbf807",
+  "started_utc": "2026-12-16T18:46:10Z",
+  "git_commit": "7eb16d7439e68a9470f46729b60a34b37f6e9d65",
+  "dataset_sha256": "49576f6e08a999b137b5f1df4e8ac90d2b9eb1542a0aa60fe544816270b90e15",
+  "taxonomy_sha256": "46b0a4c2d66eb12afd1fc5c396321bb9c7dee81e7c8c81743b558b54b0c94e25",
+  "batch_prompt_version": "1.0.0-batch",
+  "batch_prompt_sha256": "37d5303825f04afe053f60461e2bfe16ddc62d1f1fbcf6bc9ea230eaf41a2bdf",
+  "client_sha256": "e2c7eb59b6c33c6f3b9c4ba770084faaa5206c0cefb9e92800a69e84f68ad619",
+  "requested_model": "LongCat-2.0",
+  "configured_batch_size": 5,
+  "max_tokens": 4096,
+  "timeout_seconds": 60.0,
+  "planned_request_count": 1,
+  "planned_ticket_count": 5,
+  "attempted_request_count": 1,
+  "attempted_ticket_count": 5,
+  "mocked": false,
+  "requests": [
+    {
+      "request_id": "151362240b7f492c82caf9a533621110",
+      "requested_ticket_ids": [
+        "D0001",
+        "D0002",
+        "D0003",
+        "D0004",
+        "D0005"
+      ],
+      "configured_batch_size": 5,
+      "actual_batch_size": 5,
+      "model": "LongCat-2.0",
+      "prompt_version": "1.0.0-batch",
+      "taxonomy_version": "1.0.0",
+      "max_tokens": 4096,
+      "timeout_seconds": 60.0,
+      "status": "success",
+      "latency_seconds": 9.621751288999803,
+      "prompt_tokens": 3482,
+      "completion_tokens": 493,
+      "total_tokens": 3975,
+      "error_category": null,
+      "error_status_code": null
+    }
+  ],
+  "tickets": [
+    {
+      "ticket_id": "D0001",
+      "request_id": "151362240b7f492c82caf9a533621110",
+      "status": "success",
+      "result": {
+        "ticket_id": "D0001",
+        "category": "Authentication",
+        "subcategory": "AUTH-LOGIN",
+        "sentiment": "Neutral",
+        "urgency": "High",
+        "summary": "Customer cannot sign in since 9am despite correct password; login form returns a generic failure, blocking a client deliverable due today.",
+        "problem": "Customer is locked out of their account and cannot access the product to complete time-sensitive work.",
+        "secondary_issues": [],
+        "needs_human_review": false,
+        "review_reason": null
+      },
+      "error_category": null
+    },
+    {
+      "ticket_id": "D0002",
+      "request_id": "151362240b7f492c82caf9a533621110",
+      "status": "success",
+      "result": {
+        "ticket_id": "D0002",
+        "category": "Authentication",
+        "subcategory": "AUTH-SSO",
+        "sentiment": "Negative",
+        "urgency": "Critical",
+        "summary": "Okta SSO is down again for the whole Globex office, leaving 40 people unable to access the product; customer demands an immediate fix and an explanation of preventive measures.",
+        "problem": "Entire office is blocked from the product due to repeated SSO outages, causing major operational disruption.",
+        "secondary_issues": [],
+        "needs_human_review": false,
+        "review_reason": null
+      },
+      "error_category": null
+    },
+    {
+      "ticket_id": "D0003",
+      "request_id": "151362240b7f492c82caf9a533621110",
+      "status": "success",
+      "result": {
+        "ticket_id": "D0003",
+        "category": "Authentication",
+        "subcategory": "AUTH-SESSION",
+        "sentiment": "Negative",
+        "urgency": "Medium",
+        "summary": "Customer is repeatedly signed out every few minutes on Chrome and has lost work twice in one day.",
+        "problem": "Frequent unexpected session expiries are disrupting the customer's work and causing lost work.",
+        "secondary_issues": [],
+        "needs_human_review": false,
+        "review_reason": null
+      },
+      "error_category": null
+    },
+    {
+      "ticket_id": "D0004",
+      "request_id": "151362240b7f492c82caf9a533621110",
+      "status": "success",
+      "result": {
+        "ticket_id": "D0004",
+        "category": "Authentication",
+        "subcategory": "AUTH-2FA",
+        "sentiment": "Neutral",
+        "urgency": "High",
+        "summary": "Authenticator codes are consistently rejected, preventing three colleagues from reaching their dashboards this morning.",
+        "problem": "2FA codes are not being accepted, blocking three users from accessing their dashboards.",
+        "secondary_issues": [],
+        "needs_human_review": false,
+        "review_reason": null
+      },
+      "error_category": null
+    },
+    {
+      "ticket_id": "D0005",
+      "request_id": "151362240b7f492c82caf9a533621110",
+      "status": "success",
+      "result": {
+        "ticket_id": "D0005",
+        "category": "Billing",
+        "subcategory": "BILL-INVOICE",
+        "sentiment": "Neutral",
+        "urgency": "Medium",
+        "summary": "The March invoice total does not match the agreed quote, and the finance team cannot reconcile the discrepancy.",
+        "problem": "Invoice amount is incorrect relative to the agreed quote, blocking the customer's reconciliation process.",
+        "secondary_issues": [],
+        "needs_human_review": false,
+        "review_reason": null
+      },
+      "error_category": null
+    }
+  ],
+  "completed_utc": "2026-12-16T18:46:20Z"
+}

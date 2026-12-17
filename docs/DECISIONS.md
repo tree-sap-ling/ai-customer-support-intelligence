@@ -501,3 +501,20 @@ Each significant decision gets an entry below.
     before sending any request.
 - Consequences: live batch execution is safe and auditable; invalid evidence is
   rejected explicitly; historical evidence and hashes are preserved.
+
+## ADR-034: Offline, reproducible batch-size comparison
+
+- Status: accepted (Sprint 4.4.1d)
+- Context: the real development batch experiments (1, 5, 10, 20) needed a
+  reproducible offline analysis suitable for publishing, without modifying the
+  saved evidence.
+- Decision: add `scripts/compare_batch_experiments.py` and
+  `tests/test_batch_comparison.py`. The script verifies `manifest.json` hashes,
+  provenance consistency, request-ticket links and the pilot/remainder merge;
+  reproduces all metrics through the existing evaluation harness; and writes
+  `comparison.json` with quality, request counts, tokens, latency, relative
+  changes and Critical urgency precision/recall. It refuses to overwrite an
+  existing output.
+- Consequences: the comparison is deterministic and auditable; the frozen
+  evidence stays untouched; batch 20 is reported as the most promising tested
+  variant, not a production default; monetary cost stays unknown.

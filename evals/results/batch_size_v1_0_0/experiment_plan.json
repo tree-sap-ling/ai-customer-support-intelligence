@@ -1,0 +1,330 @@
+{
+  "experiment": "development_batch_size_comparison",
+  "dataset": "development",
+  "ticket_count": 30,
+  "ticket_ids": [
+    "D0001",
+    "D0002",
+    "D0003",
+    "D0004",
+    "D0005",
+    "D0006",
+    "D0007",
+    "D0008",
+    "D0009",
+    "D0010",
+    "D0011",
+    "D0012",
+    "D0013",
+    "D0014",
+    "D0015",
+    "D0016",
+    "D0017",
+    "D0018",
+    "D0019",
+    "D0020",
+    "D0021",
+    "D0022",
+    "D0023",
+    "D0024",
+    "D0025",
+    "D0026",
+    "D0027",
+    "D0028",
+    "D0029",
+    "D0030"
+  ],
+  "ordering": "deterministic: development ticket file order",
+  "batch_sizes": {
+    "1": {
+      "planned_request_count": 30,
+      "final_batch_size": 1,
+      "groups": [
+        [
+          "D0001"
+        ],
+        [
+          "D0002"
+        ],
+        [
+          "D0003"
+        ],
+        [
+          "D0004"
+        ],
+        [
+          "D0005"
+        ],
+        [
+          "D0006"
+        ],
+        [
+          "D0007"
+        ],
+        [
+          "D0008"
+        ],
+        [
+          "D0009"
+        ],
+        [
+          "D0010"
+        ],
+        [
+          "D0011"
+        ],
+        [
+          "D0012"
+        ],
+        [
+          "D0013"
+        ],
+        [
+          "D0014"
+        ],
+        [
+          "D0015"
+        ],
+        [
+          "D0016"
+        ],
+        [
+          "D0017"
+        ],
+        [
+          "D0018"
+        ],
+        [
+          "D0019"
+        ],
+        [
+          "D0020"
+        ],
+        [
+          "D0021"
+        ],
+        [
+          "D0022"
+        ],
+        [
+          "D0023"
+        ],
+        [
+          "D0024"
+        ],
+        [
+          "D0025"
+        ],
+        [
+          "D0026"
+        ],
+        [
+          "D0027"
+        ],
+        [
+          "D0028"
+        ],
+        [
+          "D0029"
+        ],
+        [
+          "D0030"
+        ]
+      ],
+      "proposed_max_tokens": 1024,
+      "proposed_timeout_seconds": 30.0,
+      "provider_limits_verified": false
+    },
+    "5": {
+      "planned_request_count": 6,
+      "final_batch_size": 5,
+      "groups": [
+        [
+          "D0001",
+          "D0002",
+          "D0003",
+          "D0004",
+          "D0005"
+        ],
+        [
+          "D0006",
+          "D0007",
+          "D0008",
+          "D0009",
+          "D0010"
+        ],
+        [
+          "D0011",
+          "D0012",
+          "D0013",
+          "D0014",
+          "D0015"
+        ],
+        [
+          "D0016",
+          "D0017",
+          "D0018",
+          "D0019",
+          "D0020"
+        ],
+        [
+          "D0021",
+          "D0022",
+          "D0023",
+          "D0024",
+          "D0025"
+        ],
+        [
+          "D0026",
+          "D0027",
+          "D0028",
+          "D0029",
+          "D0030"
+        ]
+      ],
+      "proposed_max_tokens": 4096,
+      "proposed_timeout_seconds": 60.0,
+      "provider_limits_verified": false
+    },
+    "10": {
+      "planned_request_count": 3,
+      "final_batch_size": 10,
+      "groups": [
+        [
+          "D0001",
+          "D0002",
+          "D0003",
+          "D0004",
+          "D0005",
+          "D0006",
+          "D0007",
+          "D0008",
+          "D0009",
+          "D0010"
+        ],
+        [
+          "D0011",
+          "D0012",
+          "D0013",
+          "D0014",
+          "D0015",
+          "D0016",
+          "D0017",
+          "D0018",
+          "D0019",
+          "D0020"
+        ],
+        [
+          "D0021",
+          "D0022",
+          "D0023",
+          "D0024",
+          "D0025",
+          "D0026",
+          "D0027",
+          "D0028",
+          "D0029",
+          "D0030"
+        ]
+      ],
+      "proposed_max_tokens": 8192,
+      "proposed_timeout_seconds": 90.0,
+      "provider_limits_verified": false
+    },
+    "20": {
+      "planned_request_count": 2,
+      "final_batch_size": 10,
+      "groups": [
+        [
+          "D0001",
+          "D0002",
+          "D0003",
+          "D0004",
+          "D0005",
+          "D0006",
+          "D0007",
+          "D0008",
+          "D0009",
+          "D0010",
+          "D0011",
+          "D0012",
+          "D0013",
+          "D0014",
+          "D0015",
+          "D0016",
+          "D0017",
+          "D0018",
+          "D0019",
+          "D0020"
+        ],
+        [
+          "D0021",
+          "D0022",
+          "D0023",
+          "D0024",
+          "D0025",
+          "D0026",
+          "D0027",
+          "D0028",
+          "D0029",
+          "D0030"
+        ]
+      ],
+      "proposed_max_tokens": 16384,
+      "proposed_timeout_seconds": 120.0,
+      "provider_limits_verified": false
+    }
+  },
+  "pilot": {
+    "batch_size": 5,
+    "ticket_ids": [
+      "D0001",
+      "D0002",
+      "D0003",
+      "D0004",
+      "D0005"
+    ],
+    "planned_request_count": 1,
+    "same_configuration_as": "batch_5"
+  },
+  "remainder": {
+    "batch_size": 5,
+    "ticket_ids": [
+      "D0006",
+      "D0007",
+      "D0008",
+      "D0009",
+      "D0010",
+      "D0011",
+      "D0012",
+      "D0013",
+      "D0014",
+      "D0015",
+      "D0016",
+      "D0017",
+      "D0018",
+      "D0019",
+      "D0020",
+      "D0021",
+      "D0022",
+      "D0023",
+      "D0024",
+      "D0025",
+      "D0026",
+      "D0027",
+      "D0028",
+      "D0029",
+      "D0030"
+    ],
+    "planned_request_count": 5,
+    "same_configuration_as": "pilot"
+  },
+  "control": {
+    "batch_size": 1,
+    "source": "evals/results/dev_baseline_v1_0_0_predictions.json",
+    "note": "reuse the frozen 30-ticket batch-1 baseline as control"
+  },
+  "retries": false,
+  "caching": false,
+  "concurrency": false
+}

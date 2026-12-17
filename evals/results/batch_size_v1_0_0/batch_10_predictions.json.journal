@@ -1,0 +1,737 @@
+{
+  "entries": [
+    {
+      "request_id": "483f3a10f1234981bd93da6bc763dd86",
+      "requested_ticket_ids": [
+        "D0001",
+        "D0002",
+        "D0003",
+        "D0004",
+        "D0005",
+        "D0006",
+        "D0007",
+        "D0008",
+        "D0009",
+        "D0010"
+      ],
+      "state": "completed",
+      "started_utc": "2026-12-16T19:31:22Z",
+      "config": {
+        "model": "LongCat-2.0",
+        "batch_size": 10,
+        "max_tokens": 8192,
+        "timeout_seconds": 90.0,
+        "prompt_version": "1.0.0-batch",
+        "taxonomy_version": "1.0.0"
+      },
+      "completed_utc": "2026-12-16T19:31:36Z",
+      "request": {
+        "request_id": "483f3a10f1234981bd93da6bc763dd86",
+        "requested_ticket_ids": [
+          "D0001",
+          "D0002",
+          "D0003",
+          "D0004",
+          "D0005",
+          "D0006",
+          "D0007",
+          "D0008",
+          "D0009",
+          "D0010"
+        ],
+        "configured_batch_size": 10,
+        "actual_batch_size": 10,
+        "model": "LongCat-2.0",
+        "prompt_version": "1.0.0-batch",
+        "taxonomy_version": "1.0.0",
+        "max_tokens": 8192,
+        "timeout_seconds": 90.0,
+        "status": "success",
+        "latency_seconds": 14.026636893999239,
+        "prompt_tokens": 3782,
+        "completion_tokens": 866,
+        "total_tokens": 4648,
+        "error_category": null,
+        "error_status_code": null
+      },
+      "tickets": [
+        {
+          "ticket_id": "D0001",
+          "request_id": "483f3a10f1234981bd93da6bc763dd86",
+          "status": "success",
+          "result": {
+            "ticket_id": "D0001",
+            "category": "Authentication",
+            "subcategory": "AUTH-LOGIN",
+            "sentiment": "Neutral",
+            "urgency": "High",
+            "summary": "Customer cannot sign in with correct password; login form returns a generic failure.",
+            "problem": "Customer is blocked from signing in, preventing work on a client deliverable due today.",
+            "secondary_issues": [],
+            "needs_human_review": false,
+            "review_reason": null
+          },
+          "error_category": null
+        },
+        {
+          "ticket_id": "D0002",
+          "request_id": "483f3a10f1234981bd93da6bc763dd86",
+          "status": "success",
+          "result": {
+            "ticket_id": "D0002",
+            "category": "Authentication",
+            "subcategory": "AUTH-SSO",
+            "sentiment": "Negative",
+            "urgency": "Critical",
+            "summary": "Okta SSO failure locking out all 40 office users from the product, recurring for the third time this month.",
+            "problem": "Organization-wide inability to access the product due to SSO failure, leaving 40 users idle.",
+            "secondary_issues": [
+              "Recurring SSO outage (third occurrence this month)",
+              "Customer demands explanation of preventive measures"
+            ],
+            "needs_human_review": false,
+            "review_reason": null
+          },
+          "error_category": null
+        },
+        {
+          "ticket_id": "D0003",
+          "request_id": "483f3a10f1234981bd93da6bc763dd86",
+          "status": "success",
+          "result": {
+            "ticket_id": "D0003",
+            "category": "Authentication",
+            "subcategory": "AUTH-SESSION",
+            "sentiment": "Negative",
+            "urgency": "Medium",
+            "summary": "Customer is repeatedly signed out every few minutes and has lost work twice.",
+            "problem": "Frequent unexpected session expirations causing loss of work.",
+            "secondary_issues": [],
+            "needs_human_review": false,
+            "review_reason": null
+          },
+          "error_category": null
+        },
+        {
+          "ticket_id": "D0004",
+          "request_id": "483f3a10f1234981bd93da6bc763dd86",
+          "status": "success",
+          "result": {
+            "ticket_id": "D0004",
+            "category": "Authentication",
+            "subcategory": "AUTH-2FA",
+            "sentiment": "Neutral",
+            "urgency": "High",
+            "summary": "Authenticator codes are consistently rejected, blocking three colleagues from their dashboards.",
+            "problem": "Two-factor codes not accepted, preventing three team members from accessing dashboards.",
+            "secondary_issues": [],
+            "needs_human_review": false,
+            "review_reason": null
+          },
+          "error_category": null
+        },
+        {
+          "ticket_id": "D0005",
+          "request_id": "483f3a10f1234981bd93da6bc763dd86",
+          "status": "success",
+          "result": {
+            "ticket_id": "D0005",
+            "category": "Billing",
+            "subcategory": "BILL-INVOICE",
+            "sentiment": "Neutral",
+            "urgency": "Medium",
+            "summary": "March invoice total does not match the agreed quote, blocking finance reconciliation.",
+            "problem": "Incorrect invoice total prevents the finance team from reconciling the account.",
+            "secondary_issues": [],
+            "needs_human_review": false,
+            "review_reason": null
+          },
+          "error_category": null
+        },
+        {
+          "ticket_id": "D0006",
+          "request_id": "483f3a10f1234981bd93da6bc763dd86",
+          "status": "success",
+          "result": {
+            "ticket_id": "D0006",
+            "category": "Billing",
+            "subcategory": "BILL-REFUND",
+            "sentiment": "Negative",
+            "urgency": "Medium",
+            "summary": "Refund requested four weeks ago has still not been received.",
+            "problem": "Delayed refund processing causing customer dissatisfaction.",
+            "secondary_issues": [],
+            "needs_human_review": false,
+            "review_reason": null
+          },
+          "error_category": null
+        },
+        {
+          "ticket_id": "D0007",
+          "request_id": "483f3a10f1234981bd93da6bc763dd86",
+          "status": "success",
+          "result": {
+            "ticket_id": "D0007",
+            "category": "Billing",
+            "subcategory": "BILL-PAYMENT",
+            "sentiment": "Neutral",
+            "urgency": "Critical",
+            "summary": "Card charged but payment not registered, resulting in account suspension affecting all 12 users.",
+            "problem": "Payment not registered despite successful charge, suspending the account and blocking all 12 users.",
+            "secondary_issues": [],
+            "needs_human_review": false,
+            "review_reason": null
+          },
+          "error_category": null
+        },
+        {
+          "ticket_id": "D0008",
+          "request_id": "483f3a10f1234981bd93da6bc763dd86",
+          "status": "success",
+          "result": {
+            "ticket_id": "D0008",
+            "category": "Billing",
+            "subcategory": "BILL-PLAN",
+            "sentiment": "Neutral",
+            "urgency": "Low",
+            "summary": "Customer wants to add five seats and asks where to do so.",
+            "problem": "Customer needs guidance on adding seats to the current plan.",
+            "secondary_issues": [],
+            "needs_human_review": false,
+            "review_reason": null
+          },
+          "error_category": null
+        },
+        {
+          "ticket_id": "D0009",
+          "request_id": "483f3a10f1234981bd93da6bc763dd86",
+          "status": "success",
+          "result": {
+            "ticket_id": "D0009",
+            "category": "Performance",
+            "subcategory": "PERF-SLOW",
+            "sentiment": "Neutral",
+            "urgency": "Low",
+            "summary": "Dashboard takes roughly half a minute to become usable but remains functional.",
+            "problem": "Slow dashboard load times causing minor inconvenience.",
+            "secondary_issues": [],
+            "needs_human_review": false,
+            "review_reason": null
+          },
+          "error_category": null
+        },
+        {
+          "ticket_id": "D0010",
+          "request_id": "483f3a10f1234981bd93da6bc763dd86",
+          "status": "success",
+          "result": {
+            "ticket_id": "D0010",
+            "category": "Performance",
+            "subcategory": "PERF-OUTAGE",
+            "sentiment": "Negative",
+            "urgency": "Critical",
+            "summary": "Service down since 8am with no updates, preventing all work.",
+            "problem": "Complete service unavailability blocking all work with no status updates provided.",
+            "secondary_issues": [],
+            "needs_human_review": false,
+            "review_reason": null
+          },
+          "error_category": null
+        }
+      ]
+    },
+    {
+      "request_id": "2ef33ed2e30149d2b53cd0b8dc8e5308",
+      "requested_ticket_ids": [
+        "D0011",
+        "D0012",
+        "D0013",
+        "D0014",
+        "D0015",
+        "D0016",
+        "D0017",
+        "D0018",
+        "D0019",
+        "D0020"
+      ],
+      "state": "completed",
+      "started_utc": "2026-12-16T19:31:36Z",
+      "config": {
+        "model": "LongCat-2.0",
+        "batch_size": 10,
+        "max_tokens": 8192,
+        "timeout_seconds": 90.0,
+        "prompt_version": "1.0.0-batch",
+        "taxonomy_version": "1.0.0"
+      },
+      "completed_utc": "2026-12-16T19:31:51Z",
+      "request": {
+        "request_id": "2ef33ed2e30149d2b53cd0b8dc8e5308",
+        "requested_ticket_ids": [
+          "D0011",
+          "D0012",
+          "D0013",
+          "D0014",
+          "D0015",
+          "D0016",
+          "D0017",
+          "D0018",
+          "D0019",
+          "D0020"
+        ],
+        "configured_batch_size": 10,
+        "actual_batch_size": 10,
+        "model": "LongCat-2.0",
+        "prompt_version": "1.0.0-batch",
+        "taxonomy_version": "1.0.0",
+        "max_tokens": 8192,
+        "timeout_seconds": 90.0,
+        "status": "success",
+        "latency_seconds": 14.842232497001532,
+        "prompt_tokens": 3727,
+        "completion_tokens": 967,
+        "total_tokens": 4694,
+        "error_category": null,
+        "error_status_code": null
+      },
+      "tickets": [
+        {
+          "ticket_id": "D0011",
+          "request_id": "2ef33ed2e30149d2b53cd0b8dc8e5308",
+          "status": "success",
+          "result": {
+            "ticket_id": "D0011",
+            "category": "Performance",
+            "subcategory": "PERF-TIMEOUT",
+            "sentiment": "Neutral",
+            "urgency": "High",
+            "summary": "Monthly revenue report generation times out after two minutes and export of the same period fails, needed for a board meeting on Friday.",
+            "problem": "Report generation and export time out, blocking delivery of a required monthly revenue report ahead of a board meeting.",
+            "secondary_issues": [],
+            "needs_human_review": false,
+            "review_reason": null
+          },
+          "error_category": null
+        },
+        {
+          "ticket_id": "D0012",
+          "request_id": "2ef33ed2e30149d2b53cd0b8dc8e5308",
+          "status": "success",
+          "result": {
+            "ticket_id": "D0012",
+            "category": "Performance",
+            "subcategory": "PERF-LAG",
+            "sentiment": "Neutral",
+            "urgency": "Medium",
+            "summary": "Overview dashboard figures appear a few hours behind the raw tables, and the customer asks whether this is expected.",
+            "problem": "Dashboard data appears stale relative to source tables, creating uncertainty about data accuracy and timeliness.",
+            "secondary_issues": [],
+            "needs_human_review": false,
+            "review_reason": null
+          },
+          "error_category": null
+        },
+        {
+          "ticket_id": "D0013",
+          "request_id": "2ef33ed2e30149d2b53cd0b8dc8e5308",
+          "status": "success",
+          "result": {
+            "ticket_id": "D0013",
+            "category": "Integrations",
+            "subcategory": "INT-API",
+            "sentiment": "Neutral",
+            "urgency": "High",
+            "summary": "API calls began returning 401 responses yesterday despite an unchanged, active key, blocking the nightly data sync.",
+            "problem": "API authentication failures block the nightly data sync, disrupting an automated integration workflow.",
+            "secondary_issues": [],
+            "needs_human_review": false,
+            "review_reason": null
+          },
+          "error_category": null
+        },
+        {
+          "ticket_id": "D0014",
+          "request_id": "2ef33ed2e30149d2b53cd0b8dc8e5308",
+          "status": "success",
+          "result": {
+            "ticket_id": "D0014",
+            "category": "Integrations",
+            "subcategory": "INT-SYNC",
+            "sentiment": "Neutral",
+            "urgency": "Medium",
+            "summary": "Salesforce sync has not run since Tuesday; manual export remains possible but adds daily extra work.",
+            "problem": "Salesforce synchronization stopped, forcing manual exports and adding recurring daily effort.",
+            "secondary_issues": [],
+            "needs_human_review": false,
+            "review_reason": null
+          },
+          "error_category": null
+        },
+        {
+          "ticket_id": "D0015",
+          "request_id": "2ef33ed2e30149d2b53cd0b8dc8e5308",
+          "status": "success",
+          "result": {
+            "ticket_id": "D0015",
+            "category": "Integrations",
+            "subcategory": "INT-WEBHOOK",
+            "sentiment": "Neutral",
+            "urgency": "High",
+            "summary": "Outbound webhooks to the payment processor stopped on Monday, so customer renewals are not recorded and real revenue is affected.",
+            "problem": "Webhook delivery failures prevent renewal records from reaching the customer's side, directly affecting revenue tracking.",
+            "secondary_issues": [],
+            "needs_human_review": false,
+            "review_reason": null
+          },
+          "error_category": null
+        },
+        {
+          "ticket_id": "D0016",
+          "request_id": "2ef33ed2e30149d2b53cd0b8dc8e5308",
+          "status": "success",
+          "result": {
+            "ticket_id": "D0016",
+            "category": "Integrations",
+            "subcategory": "INT-EXPORT",
+            "sentiment": "Neutral",
+            "urgency": "Low",
+            "summary": "A small CSV contact import stops partway with a mapping error; the customer asks for tips and states it is not urgent.",
+            "problem": "CSV import fails partway with a mapping error, blocking contact import completion.",
+            "secondary_issues": [],
+            "needs_human_review": false,
+            "review_reason": null
+          },
+          "error_category": null
+        },
+        {
+          "ticket_id": "D0017",
+          "request_id": "2ef33ed2e30149d2b53cd0b8dc8e5308",
+          "status": "success",
+          "result": {
+            "ticket_id": "D0017",
+            "category": "Product Functionality",
+            "subcategory": "FUNC-CREATE",
+            "sentiment": "Negative",
+            "urgency": "Critical",
+            "summary": "The 'New order' action does nothing, so the sales team cannot register new business and reports losing deals every hour.",
+            "problem": "Inability to create new orders blocks the sales team's core business process and results in lost deals.",
+            "secondary_issues": [],
+            "needs_human_review": false,
+            "review_reason": null
+          },
+          "error_category": null
+        },
+        {
+          "ticket_id": "D0018",
+          "request_id": "2ef33ed2e30149d2b53cd0b8dc8e5308",
+          "status": "success",
+          "result": {
+            "ticket_id": "D0018",
+            "category": "Product Functionality",
+            "subcategory": "FUNC-EDIT",
+            "sentiment": "Negative",
+            "urgency": "High",
+            "summary": "Edits to records appear saved but revert to old values within a minute, which the customer finds frustrating.",
+            "problem": "Record edits do not persist, causing lost work and unreliable data updates.",
+            "secondary_issues": [],
+            "needs_human_review": false,
+            "review_reason": null
+          },
+          "error_category": null
+        },
+        {
+          "ticket_id": "D0019",
+          "request_id": "2ef33ed2e30149d2b53cd0b8dc8e5308",
+          "status": "success",
+          "result": {
+            "ticket_id": "D0019",
+            "category": "Product Functionality",
+            "subcategory": "FUNC-DELETE",
+            "sentiment": "Neutral",
+            "urgency": "Low",
+            "summary": "The delete option is unavailable for archived projects, preventing workspace cleanup; the customer states it is not urgent.",
+            "problem": "Inability to delete archived projects blocks workspace cleanup and tidying.",
+            "secondary_issues": [],
+            "needs_human_review": false,
+            "review_reason": null
+          },
+          "error_category": null
+        },
+        {
+          "ticket_id": "D0020",
+          "request_id": "2ef33ed2e30149d2b53cd0b8dc8e5308",
+          "status": "success",
+          "result": {
+            "ticket_id": "D0020",
+            "category": "Product Functionality",
+            "subcategory": "FUNC-SEARCH",
+            "sentiment": "Neutral",
+            "urgency": "Medium",
+            "summary": "Search by client name returns unrelated records and the date filter resets after every search; scrolling is a workaround that slows the team.",
+            "problem": "Unreliable search results and a resetting date filter reduce team efficiency despite an available workaround.",
+            "secondary_issues": [],
+            "needs_human_review": false,
+            "review_reason": null
+          },
+          "error_category": null
+        }
+      ]
+    },
+    {
+      "request_id": "e057929c4e4041baa38d60f7804fac0a",
+      "requested_ticket_ids": [
+        "D0021",
+        "D0022",
+        "D0023",
+        "D0024",
+        "D0025",
+        "D0026",
+        "D0027",
+        "D0028",
+        "D0029",
+        "D0030"
+      ],
+      "state": "completed",
+      "started_utc": "2026-12-16T19:31:51Z",
+      "config": {
+        "model": "LongCat-2.0",
+        "batch_size": 10,
+        "max_tokens": 8192,
+        "timeout_seconds": 90.0,
+        "prompt_version": "1.0.0-batch",
+        "taxonomy_version": "1.0.0"
+      },
+      "completed_utc": "2026-12-16T19:32:07Z",
+      "request": {
+        "request_id": "e057929c4e4041baa38d60f7804fac0a",
+        "requested_ticket_ids": [
+          "D0021",
+          "D0022",
+          "D0023",
+          "D0024",
+          "D0025",
+          "D0026",
+          "D0027",
+          "D0028",
+          "D0029",
+          "D0030"
+        ],
+        "configured_batch_size": 10,
+        "actual_batch_size": 10,
+        "model": "LongCat-2.0",
+        "prompt_version": "1.0.0-batch",
+        "taxonomy_version": "1.0.0",
+        "max_tokens": 8192,
+        "timeout_seconds": 90.0,
+        "status": "success",
+        "latency_seconds": 16.4227076199968,
+        "prompt_tokens": 3697,
+        "completion_tokens": 941,
+        "total_tokens": 4638,
+        "error_category": null,
+        "error_status_code": null
+      },
+      "tickets": [
+        {
+          "ticket_id": "D0021",
+          "request_id": "e057929c4e4041baa38d60f7804fac0a",
+          "status": "success",
+          "result": {
+            "ticket_id": "D0021",
+            "category": "Product Functionality",
+            "subcategory": "FUNC-REPORT",
+            "sentiment": "Neutral",
+            "urgency": "High",
+            "summary": "Quarterly report total does not match the dashboard figure for the same period.",
+            "problem": "Report totals contradict the dashboard, and the customer needs to know which figure is correct before reporting to leadership.",
+            "secondary_issues": [],
+            "needs_human_review": false,
+            "review_reason": null
+          },
+          "error_category": null
+        },
+        {
+          "ticket_id": "D0022",
+          "request_id": "e057929c4e4041baa38d60f7804fac0a",
+          "status": "success",
+          "result": {
+            "ticket_id": "D0022",
+            "category": "Usability",
+            "subcategory": "UX-NAVIGATION",
+            "sentiment": "Neutral",
+            "urgency": "Low",
+            "summary": "Customer cannot locate the export button and asks whether it has moved.",
+            "problem": "Export functionality is not findable, leaving the customer unsure how to export data.",
+            "secondary_issues": [],
+            "needs_human_review": false,
+            "review_reason": null
+          },
+          "error_category": null
+        },
+        {
+          "ticket_id": "D0023",
+          "request_id": "e057929c4e4041baa38d60f7804fac0a",
+          "status": "success",
+          "result": {
+            "ticket_id": "D0023",
+            "category": "Usability",
+            "subcategory": "UX-ONBOARDING",
+            "sentiment": "Negative",
+            "urgency": "High",
+            "summary": "New hires struggle with the initial setup wizard; two gave up and onboarding is slowing down.",
+            "problem": "The confusing setup wizard is blocking new starters from completing onboarding, creating a recurring operational delay.",
+            "secondary_issues": [],
+            "needs_human_review": false,
+            "review_reason": null
+          },
+          "error_category": null
+        },
+        {
+          "ticket_id": "D0024",
+          "request_id": "e057929c4e4041baa38d60f7804fac0a",
+          "status": "success",
+          "result": {
+            "ticket_id": "D0024",
+            "category": "Usability",
+            "subcategory": "UX-ACCESSIBILITY",
+            "sentiment": "Neutral",
+            "urgency": "High",
+            "summary": "Screen reader cannot correctly announce the main navigation, making the product unusable for the customer.",
+            "problem": "The main navigation is inaccessible to screen reader users, blocking the customer from using the product.",
+            "secondary_issues": [],
+            "needs_human_review": false,
+            "review_reason": null
+          },
+          "error_category": null
+        },
+        {
+          "ticket_id": "D0025",
+          "request_id": "e057929c4e4041baa38d60f7804fac0a",
+          "status": "success",
+          "result": {
+            "ticket_id": "D0025",
+            "category": "Usability",
+            "subcategory": "UX-CONFUSING",
+            "sentiment": "Negative",
+            "urgency": "Medium",
+            "summary": "An error message only states 'operation failed' with no reason, leaving the customer unable to diagnose the failure.",
+            "problem": "Unclear error messaging leaves the customer unable to understand or resolve a failing action.",
+            "secondary_issues": [],
+            "needs_human_review": true,
+            "review_reason": "The ticket does not identify which operation failed or which feature is affected, so the underlying functional defect cannot be determined."
+          },
+          "error_category": null
+        },
+        {
+          "ticket_id": "D0026",
+          "request_id": "e057929c4e4041baa38d60f7804fac0a",
+          "status": "success",
+          "result": {
+            "ticket_id": "D0026",
+            "category": "Usability",
+            "subcategory": "UX-LANGUAGE",
+            "sentiment": "Neutral",
+            "urgency": "Medium",
+            "summary": "UK team sees dates in US MM/DD/YYYY format and requests switching to DD/MM/YYYY.",
+            "problem": "US date formatting causes confusion around deadlines for a UK-based team.",
+            "secondary_issues": [],
+            "needs_human_review": false,
+            "review_reason": null
+          },
+          "error_category": null
+        },
+        {
+          "ticket_id": "D0027",
+          "request_id": "e057929c4e4041baa38d60f7804fac0a",
+          "status": "success",
+          "result": {
+            "ticket_id": "D0027",
+            "category": "Feature Request",
+            "subcategory": "FR-NEW",
+            "sentiment": "Positive",
+            "urgency": "Low",
+            "summary": "Customer requests a mobile app to approve requests while travelling.",
+            "problem": "No mobile capability exists for approving requests away from a desk, which the customer would find valuable.",
+            "secondary_issues": [],
+            "needs_human_review": false,
+            "review_reason": null
+          },
+          "error_category": null
+        },
+        {
+          "ticket_id": "D0028",
+          "request_id": "e057929c4e4041baa38d60f7804fac0a",
+          "status": "success",
+          "result": {
+            "ticket_id": "D0028",
+            "category": "Feature Request",
+            "subcategory": "FR-ENHANCE",
+            "sentiment": "Neutral",
+            "urgency": "Low",
+            "summary": "Customer requests bulk editing to avoid editing records one by one for large batches.",
+            "problem": "Editing records individually is time-consuming for large batches, and the customer wants a bulk editing capability.",
+            "secondary_issues": [],
+            "needs_human_review": false,
+            "review_reason": null
+          },
+          "error_category": null
+        },
+        {
+          "ticket_id": "D0029",
+          "request_id": "e057929c4e4041baa38d60f7804fac0a",
+          "status": "success",
+          "result": {
+            "ticket_id": "D0029",
+            "category": "Feature Request",
+            "subcategory": "FR-INTEGRATION",
+            "sentiment": "Neutral",
+            "urgency": "Low",
+            "summary": "Customer requests a native Slack integration for task notifications to replace reliance on email.",
+            "problem": "Email-only task notifications cause items to be missed, and the customer wants Slack notifications.",
+            "secondary_issues": [],
+            "needs_human_review": false,
+            "review_reason": null
+          },
+          "error_category": null
+        },
+        {
+          "ticket_id": "D0030",
+          "request_id": "e057929c4e4041baa38d60f7804fac0a",
+          "status": "success",
+          "result": {
+            "ticket_id": "D0030",
+            "category": "Other",
+            "subcategory": "OTHER-COMPLIMENT",
+            "sentiment": "Positive",
+            "urgency": "Low",
+            "summary": "Customer praises the new reporting view, saying weekly reviews are faster and the team is pleased.",
+            "problem": "No actionable issue; the customer is expressing satisfaction with the new reporting view.",
+            "secondary_issues": [],
+            "needs_human_review": false,
+            "review_reason": null
+          },
+          "error_category": null
+        }
+      ]
+    }
+  ],
+  "provenance": {
+    "experiment_id": "d6812d4e8c3c41c6b3a8e8feabff3fe9",
+    "started_utc": "2026-12-16T19:31:22Z",
+    "git_commit": "7eb16d7439e68a9470f46729b60a34b37f6e9d65",
+    "dataset_sha256": "49576f6e08a999b137b5f1df4e8ac90d2b9eb1542a0aa60fe544816270b90e15",
+    "taxonomy_sha256": "46b0a4c2d66eb12afd1fc5c396321bb9c7dee81e7c8c81743b558b54b0c94e25",
+    "batch_prompt_version": "1.0.0-batch",
+    "batch_prompt_sha256": "37d5303825f04afe053f60461e2bfe16ddc62d1f1fbcf6bc9ea230eaf41a2bdf",
+    "client_sha256": "e2c7eb59b6c33c6f3b9c4ba770084faaa5206c0cefb9e92800a69e84f68ad619",
+    "requested_model": "LongCat-2.0",
+    "configured_batch_size": 10,
+    "max_tokens": 8192,
+    "timeout_seconds": 90.0,
+    "planned_request_count": 3,
+    "planned_ticket_count": 30,
+    "attempted_request_count": 3,
+    "attempted_ticket_count": 30,
+    "mocked": false
+  }
+}

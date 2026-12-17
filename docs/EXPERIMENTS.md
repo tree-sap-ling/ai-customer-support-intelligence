@@ -158,6 +158,16 @@ schema 1.1.0 bundle, provided ticket ownership remains unique and configuration
 stays consistent. Neither the pilot nor the remainder alone must be reported as
 a full-development accuracy.
 
+### 7.3 Completed experiments
+
+The real development experiments were completed by the Product Owner and saved
+under `evals/results/batch_size_v1_0_0/`. The pilot (D0001..D0005) and remainder
+(D0006..D0030) artifacts merge exactly into `batch_5_predictions.json` (6
+requests, 30 tickets); the merge is verified offline. Batch 10 and batch 20 were
+run over all 30 tickets. The offline comparison is in
+`evals/results/batch_size_v1_0_0/comparison.json` and the analysis is in
+`docs/BATCH_EXPERIMENT_REPORT.md`.
+
 ## 8. Comparison metrics
 
 Quality (ticket level): per-field accuracy, overall label accuracy, exact

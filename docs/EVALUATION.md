@@ -415,6 +415,30 @@ are 6, 3 and 2 for batch sizes 5, 10 and 20 respectively. The live experiment
 requires explicit Product Owner approval and a real key; it is not part of the
 offline scope.
 
+## 14A. Batch size experiment results (Sprint 4.4.1, offline analysis)
+
+The real development experiments for batch sizes 5, 10 and 20 were run by the
+Product Owner outside the sandbox and saved under
+`evals/results/batch_size_v1_0_0/` (source commit
+`7eb16d7439e68a9470f46729b60a34b37f6e9d65`). The frozen batch-1 baseline is the
+control.
+
+The offline comparison is reproducible with `scripts/compare_batch_experiments.py`
+and is stored in `evals/results/batch_size_v1_0_0/comparison.json`. The report is
+`docs/BATCH_EXPERIMENT_REPORT.md`.
+
+Headline results (30 development tickets):
+
+- Batch 1 (control): overall 98.33%, exact match 93.33%, 92973 tokens,
+  total latency 124.53 s.
+- Batch 5: overall 92.50%, exact match 73.33%, 23332 tokens, 54.03 s.
+- Batch 10: overall 95.83%, exact match 83.33%, 13980 tokens, 45.29 s.
+- Batch 20: overall 96.67%, exact match 86.67%, 10729 tokens, 39.92 s.
+
+Critical urgency recall is 1.0 for all configurations; batch 5 has Critical
+precision 0.8, batch 10 and 20 have 1.0. Batch 20 is the most promising tested
+variant but is not an asserted production default. Monetary cost is unknown.
+
 ## 15. Next planned experiment
 
 Execute the controlled batch-size comparison (1, 5, 10, 20) on the development
